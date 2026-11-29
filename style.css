@@ -6936,9 +6936,34 @@ body {
 }
 
 
-/* NS-sleutel invoer (v2.9.27) */
+/* NS-sleutel invoer: standaard ingeklapt voor gewone reizigers (v2.9.28) */
+.ns-key-details {
+  margin: 8px 14px 14px;
+}
+.ns-key-summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(9, 14, 26, 0.55);
+  color: #94a3b8;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+.ns-key-summary::-webkit-details-marker { display: none; }
+.ns-key-details[open] .ns-key-summary {
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.4);
+  margin-bottom: 8px;
+}
 .ns-key-row {
-  margin: 10px 14px 14px;
   padding: 12px;
   border: 1px solid rgba(56, 189, 248, 0.3);
   border-radius: 14px;
