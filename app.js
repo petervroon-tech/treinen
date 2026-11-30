@@ -7682,11 +7682,45 @@ function setupNavigation() {
 
   // NS-sleutel (optioneel)
   const nsInput = document.getElementById('nsKeyInput');
+  const nsToggleBtn = document.getElementById('btnNsKeyToggle');
   if (nsInput && getNsKey()) {
     nsInput.value = '••••••••••••••••';
     const st = document.getElementById('nsKeyStatus');
     if (st) { st.textContent = '✓ Sleutel opgeslagen op dit apparaat'; st.style.color = '#34d399'; }
   }
+  nsToggleBtn?.addEventListener('click', () => {
+    if (!nsInput) return;
+    const isHidden = nsInput.type === 'password';
+    if (isHidden) {
+      const saved = getNsKey();
+      if (nsInput.value.startsWith('••') && saved) nsInput.value = saved;
+      nsInput.type = 'text';
+      nsToggleBtn.textContent = '🙈 Verberg';
+    } else {
+      nsInput.type = 'password';
+      nsToggleBtn.textContent = '👁️ Toon';
+    }
+  });
+  document.getElementById('btnNsKeyCopy')?.addEventListener('click', async () => {
+    const raw = nsInput ? nsInput.value.trim() : '';
+    const key = (raw && !raw.startsWith('••')) ? raw : getNsKey();
+    if (!key) {
+      showFeedbackToast('⚠️ Geen NS-sleutel gevonden om te kopiëren', 'error');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(key);
+      showFeedbackToast('✓ NS-sleutel gekopieerd naar klembord', 'success');
+    } catch (e) {
+      if (nsInput) {
+        nsInput.value = key;
+        nsInput.type = 'text';
+        nsInput.select();
+        if (nsToggleBtn) nsToggleBtn.textContent = '🙈 Verberg';
+      }
+      showFeedbackToast('Sleutel zichtbaar gezet — tik en houd vast om te kopiëren', 'info');
+    }
+  });
   document.getElementById('btnNsKeySave')?.addEventListener('click', () => {
     const v = nsInput ? nsInput.value : '';
     if (v.startsWith('••')) { window.testNsApiKey(getNsKey()); } else { window.testNsApiKey(v); }
@@ -7866,8 +7900,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.29';
-const APP_BUILD_COMMIT = 'cd92a08';
+const APP_VERSION = '2.9.30';
+const APP_BUILD_COMMIT = 'd9d8c95';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
