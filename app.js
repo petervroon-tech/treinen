@@ -1845,7 +1845,7 @@ function getDistanceToNearestStation(lat, lon) {
 // De sleutel staat uitsluitend in de localStorage van dit apparaat (nooit in de code/GitHub)
 // =============================================================
 const NS_API_JOURNEY = 'https://gateway.apiportal.ns.nl/reisinformatie-api/api/v2/journey';
-const NS_PROXY_URL = ''; // Vul hier de Cloudflare Worker URL in zodra actief (bijv. 'https://treinen-ns.uw-naam.workers.dev')
+const NS_PROXY_URL = 'https://treinen.petervroon.workers.dev';
 const NS_KEY_STORAGE = 'treinen_ns_api_key';
 const NS_CACHE_MS = 45000;
 
@@ -1858,9 +1858,10 @@ function hasNsSource() {
 
 function nsPickTime(x, kind) {
   if (!x) return null;
-  const v = kind === 'actual'
+  let v = kind === 'actual'
     ? (x.actualTime || x.actualDateTime || x.plannedTime || x.plannedDateTime)
     : (x.plannedTime || x.plannedDateTime);
+  if (typeof v === 'string') v = v.replace(/([+-]\d{2})(\d{2})$/, '$1:$2');
   const ms = v ? Date.parse(v) : NaN;
   return isNaN(ms) ? null : ms;
 }
@@ -1869,12 +1870,15 @@ function nsPickTime(x, kind) {
 function parseNsJourney(j) {
   const stops = (j && j.payload && Array.isArray(j.payload.stops)) ? j.payload.stops : [];
   if (!stops.length) return null;
-  const names = stops.map(st => st && st.stop && st.stop.name).filter(Boolean);
-  if (names.length < 2) return null;
+  const realStops = stops.filter(st => st && st.stop && st.stop.name && st.status !== 'PASSING');
+  const list = realStops.length >= 2 ? realStops : stops.filter(st => st && st.stop && st.stop.name);
+  if (list.length < 2) return null;
+  const names = list.map(st => st.stop.name);
+  const explicitDest = (list.find(st => st.destination) || {}).destination;
   const now = Date.now();
   let delaySec = null;
   let nextName = null;
-  for (const st of stops) {
+  for (const st of list) {
     const ev = (st.departures && st.departures[0]) || (st.arrivals && st.arrivals[0]);
     if (!ev) continue;
     const planned = nsPickTime(ev, 'planned');
@@ -1886,7 +1890,7 @@ function parseNsJourney(j) {
   }
   return {
     origin: names[0],
-    destination: names[names.length - 1],
+    destination: explicitDest || names[names.length - 1],
     via: names.slice(1, -1),
     nextStop: nextName,
     delayMin: delaySec === null ? null : Math.max(0, Math.round(delaySec / 60)),
@@ -7686,7 +7690,10 @@ function setupNavigation() {
   if (nsInput && getNsKey()) {
     nsInput.value = '••••••••••••••••';
     const st = document.getElementById('nsKeyStatus');
-    if (st) { st.textContent = '✓ Sleutel opgeslagen op dit apparaat'; st.style.color = '#34d399'; }
+    if (st) { st.textContent = '✓ Eigen sleutel opgeslagen op dit apparaat'; st.style.color = '#34d399'; }
+  } else if (NS_PROXY_URL) {
+    const st = document.getElementById('nsKeyStatus');
+    if (st) { st.textContent = '✓ Centrale NS-API actief voor alle bezoekers (geen eigen sleutel nodig)'; st.style.color = '#34d399'; }
   }
   nsToggleBtn?.addEventListener('click', () => {
     if (!nsInput) return;
@@ -7900,8 +7907,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.30';
-const APP_BUILD_COMMIT = 'd78a8c8';
+const APP_VERSION = '2.9.31';
+const APP_BUILD_COMMIT = '58609b7';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
