@@ -61,6 +61,17 @@ Deze richtlijnen gelden voor alle huidige en toekomstige aanpassingen en applica
 - **Postcode & Plaatsnaam Combinatie (Brandstof & Locatie):**
   - Toon bij postcodes altijd direct de bijbehorende plaatsnaam (bijv. "3511 Utrecht" i.p.v. alleen een kale postcode). Zowel bij invoer, zoekherkenning als stationskaarten.
 
+## 7. Alleen de Buitenkant (UI) Online — Geen Code voor Gebruikers
+- **Altijd de echte gebruikersinterface ("buitenkant") tonen:**
+  - Elke online app verschijnt en opent uitsluitend als de afgewerkte gebruikersinterface (via GitHub Pages, bv. `https://petervroon-tech.github.io/treinen/`), nooit als broncode, bestandsstructuur, README of GitHub-codepagina (`github.com/...`).
+  - Controleer bij oplevering dat de live URL direct de visuele app (`index.html`) toont zoals eindgebruikers die zien en bedienen.
+- **Geen code, sleutels of technische details in beeld:**
+  - Laat in de online UI nooit broncode, JSON/debug-dumps, API-sleutels of technische configuratie zien aan bezoekers.
+  - Geheime sleutels (zoals API-keys) staan altijd server-side (bijv. Cloudflare Worker Secrets) en worden nooit zichtbaar of kopieerbaar aangeboden aan andere gebruikers.
+- **Alleen live app-URL delen:**
+  - Deel en open voor de gebruiker altijd de directe live UI-link van GitHub Pages, zodat direct de buitenkant van de app verschijnt.
+
+
 
 
 
