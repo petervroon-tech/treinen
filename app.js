@@ -7908,7 +7908,7 @@ function setupNavigation() {
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
 const APP_VERSION = '2.9.31';
-const APP_BUILD_COMMIT = '58609b7';
+const APP_BUILD_COMMIT = '3b89c1f';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
