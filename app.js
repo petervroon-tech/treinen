@@ -1845,11 +1845,15 @@ function getDistanceToNearestStation(lat, lon) {
 // De sleutel staat uitsluitend in de localStorage van dit apparaat (nooit in de code/GitHub)
 // =============================================================
 const NS_API_JOURNEY = 'https://gateway.apiportal.ns.nl/reisinformatie-api/api/v2/journey';
+const NS_PROXY_URL = ''; // Vul hier de Cloudflare Worker URL in zodra actief (bijv. 'https://treinen-ns.uw-naam.workers.dev')
 const NS_KEY_STORAGE = 'treinen_ns_api_key';
 const NS_CACHE_MS = 45000;
 
 function getNsKey() {
   try { return (localStorage.getItem(NS_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+}
+function hasNsSource() {
+  return Boolean(NS_PROXY_URL || getNsKey());
 }
 
 function nsPickTime(x, kind) {
@@ -1892,7 +1896,8 @@ function parseNsJourney(j) {
 
 async function fetchNsJourney(trainNum) {
   const key = getNsKey();
-  if (!key || !trainNum) return null;
+  const useProxy = Boolean(NS_PROXY_URL && !key);
+  if ((!key && !useProxy) || !trainNum) return null;
   if (!appState.nsJourneyCache) appState.nsJourneyCache = new Map();
   if (!appState.nsJourneyPending) appState.nsJourneyPending = new Set();
   const cached = appState.nsJourneyCache.get(trainNum);
@@ -1900,9 +1905,11 @@ async function fetchNsJourney(trainNum) {
   if (appState.nsJourneyPending.has(trainNum)) return cached || null;
   appState.nsJourneyPending.add(trainNum);
   try {
-    const res = await fetch(`${NS_API_JOURNEY}?train=${encodeURIComponent(trainNum)}&omitCrowdForecast=true`, {
-      headers: { 'Ocp-Apim-Subscription-Key': key }
-    });
+    const res = useProxy
+      ? await fetch(`${NS_PROXY_URL}?train=${encodeURIComponent(trainNum)}`)
+      : await fetch(`${NS_API_JOURNEY}?train=${encodeURIComponent(trainNum)}&omitCrowdForecast=true`, {
+          headers: { 'Ocp-Apim-Subscription-Key': key }
+        });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const parsed = parseNsJourney(await res.json());
     if (parsed) appState.nsJourneyCache.set(trainNum, parsed);
@@ -6272,7 +6279,7 @@ function onLiveLocationFix(pos) {
   }
 
   appState.myTrain = bestTrain;
-  if (getNsKey() && bestTrain.trainNum) {
+  if (hasNsSource() && bestTrain.trainNum) {
     const cachedNs = appState.nsJourneyCache && appState.nsJourneyCache.get(bestTrain.trainNum);
     if (!cachedNs || Date.now() - cachedNs.fetchedAt > NS_CACHE_MS) fetchNsJourney(bestTrain.trainNum);
   }
