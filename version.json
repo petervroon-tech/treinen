@@ -1,8 +1,8 @@
 {
-  "version": "2.9.31",
-  "commit": "3b89c1f",
-  "fullCommit": "3b89c1f",
-  "buildTime": "2026-11-30T15:16:32Z",
+  "version": "2.9.32",
+  "commit": "ef2f17d",
+  "fullCommit": "ef2f17d82d0cbf69943aacac0f93e98ddad5e629",
+  "buildTime": "2026-11-30T15:21:58Z",
   "branch": "main",
   "environment": "online",
   "title": "Treinen - Live Satelliet Radar Nederland",

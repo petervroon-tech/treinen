@@ -1941,6 +1941,7 @@ window.testNsApiKey = async (rawKey) => {
     const res = await fetch(`${NS_API_JOURNEY}?train=2974&omitCrowdForecast=true`, { headers: { 'Ocp-Apim-Subscription-Key': key } });
     if (res.status === 401 || res.status === 403) { say('✗ Sleutel ongeldig of niet geactiveerd voor Reisinformatie (HTTP ' + res.status + ').', false); return; }
     try { localStorage.setItem(NS_KEY_STORAGE, key); } catch (e) {}
+    if (typeof window.syncNsKeyActionButtons === 'function') window.syncNsKeyActionButtons();
     if (res.ok) { say('✓ NS-sleutel werkt en is opgeslagen op dit apparaat.', true); }
     else { say('✓ Sleutel geaccepteerd en opgeslagen (HTTP ' + res.status + ': proeftrein rijdt nu niet, dat is normaal).', true); }
     if (appState.nsJourneyCache) appState.nsJourneyCache.clear();
@@ -1952,9 +1953,13 @@ window.clearNsApiKey = () => {
   try { localStorage.removeItem(NS_KEY_STORAGE); } catch (e) {}
   if (appState.nsJourneyCache) appState.nsJourneyCache.clear();
   const statusEl = document.getElementById('nsKeyStatus');
-  if (statusEl) { statusEl.textContent = 'Sleutel gewist.'; statusEl.style.color = '#94a3b8'; }
+  if (statusEl) {
+    statusEl.textContent = NS_PROXY_URL ? '✓ Centrale NS-API actief voor alle bezoekers (geen eigen sleutel nodig)' : 'Sleutel gewist.';
+    statusEl.style.color = NS_PROXY_URL ? '#34d399' : '#94a3b8';
+  }
   const inp = document.getElementById('nsKeyInput');
-  if (inp) inp.value = '';
+  if (inp) { inp.value = ''; inp.type = 'password'; }
+  if (typeof window.syncNsKeyActionButtons === 'function') window.syncNsKeyActionButtons();
 };
 
 let lastSpeedSource = 'feed';
@@ -7684,13 +7689,23 @@ function setupNavigation() {
     }
   });
 
-  // NS-sleutel (optioneel)
+  // NS-sleutel (optioneel): Toon/Kopieer alleen beschikbaar als dit apparaat zelf een lokale sleutel heeft opgeslagen
   const nsInput = document.getElementById('nsKeyInput');
   const nsToggleBtn = document.getElementById('btnNsKeyToggle');
+  const nsCopyBtn = document.getElementById('btnNsKeyCopy');
+  window.syncNsKeyActionButtons = () => {
+    const hasLocalKey = Boolean(getNsKey());
+    if (nsToggleBtn) {
+      nsToggleBtn.style.display = hasLocalKey ? '' : 'none';
+      if (!hasLocalKey) nsToggleBtn.textContent = '👁️ Toon';
+    }
+    if (nsCopyBtn) nsCopyBtn.style.display = hasLocalKey ? '' : 'none';
+  };
+  window.syncNsKeyActionButtons();
   if (nsInput && getNsKey()) {
     nsInput.value = '••••••••••••••••';
     const st = document.getElementById('nsKeyStatus');
-    if (st) { st.textContent = '✓ Eigen sleutel opgeslagen op dit apparaat'; st.style.color = '#34d399'; }
+    if (st) { st.textContent = '🔒 Alleen zichtbaar op dit apparaat (lokaal opgeslagen)'; st.style.color = '#34d399'; }
   } else if (NS_PROXY_URL) {
     const st = document.getElementById('nsKeyStatus');
     if (st) { st.textContent = '✓ Centrale NS-API actief voor alle bezoekers (geen eigen sleutel nodig)'; st.style.color = '#34d399'; }
@@ -7907,8 +7922,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.31';
-const APP_BUILD_COMMIT = '3b89c1f';
+const APP_VERSION = '2.9.32';
+const APP_BUILD_COMMIT = 'ef2f17d';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
