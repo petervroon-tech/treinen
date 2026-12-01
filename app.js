@@ -6617,6 +6617,29 @@ function onLiveLocationFix(pos) {
       : `Baanvak tussen ${prevStation.name} en ${nextStation.name} (➔ naar ${myExactDest})`;
   }
 
+  // Automatisch Van -> Tot van uw huidige trein invullen in het scherm (tenzij gebruiker zelf een traject koos)
+  if (!appState.userPickedCustomRoute) {
+    const normStName = (s) => String(s || '').trim().replace(/\s+C\.?$/i, ' Centraal');
+    const originName = (bestTrain.service && bestTrain.service.origin && bestTrain.service.origin !== 'Vertrekstation')
+      ? bestTrain.service.origin : '';
+    const autoFromSt = findStationByCode(normStName(originName)) || prevStation;
+    const autoToSt = findStationByCode(normStName(myExactDest)) || nextStation;
+    if (autoFromSt && autoToSt && autoFromSt.code !== autoToSt.code) {
+      const fromSel = document.getElementById('routeFromSelect');
+      const toSel = document.getElementById('routeToSelect');
+      if (fromSel && toSel && (fromSel.value !== autoFromSt.code || toSel.value !== autoToSt.code)) {
+        fromSel.value = autoFromSt.code;
+        toSel.value = autoToSt.code;
+        syncRouteInputsFromSelects();
+      }
+      const summaryEl = document.getElementById('rpRouteSummary');
+      if (summaryEl) {
+        summaryEl.style.display = 'block';
+        summaryEl.innerHTML = `🚆 Uw trein (#${bestTrain.trainNum}): <strong>${autoFromSt.name} ➔ ${autoToSt.name}</strong>`;
+      }
+    }
+  }
+
   // Station & Baanvak Multi-Train Selector: toont treinen in de directe fysieke nabijheid (< 2.5 km op spoor, < 850m op station)
   const maxNearbyDist = (effectiveSpeed > 15) ? 2.5 : 0.85;
   const nearbyCandidateTrains = allParsed.filter(t => {
@@ -6694,6 +6717,9 @@ function onLiveLocationFix(pos) {
     const defaultDest = (bestTrain.service && bestTrain.service.destination && bestTrain.service.destination !== 'Eindbestemming') ? bestTrain.service.destination : '';
     const options = new Set();
     if (defaultDest) options.add(defaultDest);
+    if (bestTrain.service && bestTrain.service.via) {
+      bestTrain.service.via.replace(/^via\s+/i, '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4).forEach(v => options.add(v));
+    }
     if (origin) options.add(origin);
 
     const num = parseInt(bestTrain.trainNum, 10) || 0;
@@ -7205,6 +7231,7 @@ function setupNavigation() {
     fromSel.value = toSel.value;
     toSel.value = temp;
     if (fromSel.value && toSel.value) {
+      appState.userPickedCustomRoute = true;
       syncRouteInputsFromSelects();
       applyCustomRoute(fromSel.value, toSel.value);
     }
@@ -7307,6 +7334,7 @@ function setupNavigation() {
         const toSel = document.getElementById('routeToSelect');
         if (fromSel) fromSel.value = from;
         if (toSel) toSel.value = to;
+        appState.userPickedCustomRoute = true;
         syncRouteInputsFromSelects();
         applyCustomRoute(from, to);
       }
@@ -7325,6 +7353,7 @@ function setupNavigation() {
       .map(o => ({ code: o.value, label: o.text, lower: o.text.toLowerCase() }));
 
     const pickStation = (item) => {
+      appState.userPickedCustomRoute = true;
       sel.value = item.code;
       inp.value = item.label;
       if (clr) clr.style.display = 'inline-flex';
@@ -8036,8 +8065,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.38';
-const APP_BUILD_COMMIT = 'ac490ff';
+const APP_VERSION = '2.9.39';
+const APP_BUILD_COMMIT = '26edd0f';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {

@@ -1,5 +1,5 @@
 // Treinen Service Worker - Versiebeheer & Offline Cache
-const APP_VERSION = '2.9.38';
+const APP_VERSION = '2.9.39';
 const CACHE_NAME = `treinen-cache-v${APP_VERSION}`;
 
 const PRECACHE_ASSETS = [
