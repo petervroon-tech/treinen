@@ -8151,7 +8151,7 @@ function setupNavigation() {
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
 const APP_VERSION = '2.9.46';
-const APP_BUILD_COMMIT = '4c494c2';
+const APP_BUILD_COMMIT = '4421ad0';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
