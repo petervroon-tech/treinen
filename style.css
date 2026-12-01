@@ -4603,7 +4603,7 @@ body {
   font-weight: 800;
   font-size: 0.82rem;
   padding: 9px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: none;
   cursor: pointer;
   flex: 1;
@@ -4616,6 +4616,18 @@ body {
 
 .btn-follow:hover {
   background: #0369a1;
+}
+
+.my-train-actions .btn-secondary {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-weight: 800 !important;
+  border-radius: 10px !important;
+}
+
+.my-train-actions .btn-secondary:hover {
+  background: #0369a1 !important;
 }
 
 .btn-follow.active {

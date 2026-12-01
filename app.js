@@ -8148,8 +8148,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.49';
-const APP_BUILD_COMMIT = '5f40810';
+const APP_VERSION = '2.9.50';
+const APP_BUILD_COMMIT = 'd844ace';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
