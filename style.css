@@ -3656,11 +3656,11 @@ body {
   }
 }
 
-/* 3. Smartphones & iPhones (<= 680px): Slank Vast Tab-Spoor Links (66px breed) */
+/* 3. Smartphones & iPhones (<= 680px): Geordende Bovenbalk + Volledige Breedte voor Werkgebied */
 @media (max-width: 680px) {
   .app-layout-wrapper {
     display: flex !important;
-    flex-direction: row !important;
+    flex-direction: column !important;
     height: 100% !important;
     height: 100dvh !important;
     width: 100vw !important;
@@ -3669,49 +3669,74 @@ body {
 
   .app-sidebar-tabs {
     display: flex !important;
+    flex-direction: column !important;
     position: relative !important;
     transform: none !important;
-    width: 66px !important;
-    min-width: 66px !important;
-    max-width: 66px !important;
-    height: 100% !important;
-    height: 100dvh !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
     flex-shrink: 0 !important;
     z-index: 100 !important;
-    padding: 6px 3px !important;
-    box-shadow: 2px 0 14px rgba(0, 0, 0, 0.5) !important;
-    border-right: 1px solid rgba(56, 189, 248, 0.3) !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior-y: contain !important;
-    overscroll-behavior-x: none !important;
-    touch-action: pan-y !important;
-    -webkit-overflow-scrolling: touch !important;
+    padding: 8px 10px 6px !important;
+    gap: 6px !important;
+    background: rgba(9, 14, 26, 0.96) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25) !important;
+    overflow: visible !important;
   }
 
   .sidebar-brand-header {
-    padding: 6px 2px !important;
-    flex-direction: column !important;
+    padding: 0 !important;
+    flex-direction: row !important;
     align-items: center !important;
-    gap: 4px !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    border-bottom: none !important;
+  }
+
+  .sidebar-brand-header .brand-box {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    gap: 6px !important;
   }
 
   .sidebar-brand-header .brand-heading {
-    display: none !important;
+    display: inline-block !important;
+    font-size: 0.95rem !important;
+    margin: 0 auto 0 2px !important;
   }
 
   .sidebar-brand-header .ns-badge {
-    font-size: 0.58rem !important;
-    padding: 2px 4px !important;
+    font-size: 0.62rem !important;
+    padding: 2px 6px !important;
   }
 
   .sidebar-brand-header .app-version-badge {
-    font-size: 0.58rem !important;
-    padding: 1px 4px !important;
+    font-size: 0.66rem !important;
+    padding: 2px 8px !important;
   }
 
   .sidebar-traject-section {
-    padding: 4px 2px !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    border-bottom: none !important;
+  }
+
+  .sidebar-traject-header {
+    display: flex !important;
+    align-items: center !important;
+    order: 2;
+    flex-shrink: 0;
   }
 
   .sidebar-label-tag {
@@ -3719,21 +3744,31 @@ body {
   }
 
   .sidebar-mini-apply-btn {
-    display: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 6px 10px !important;
+    min-height: 34px !important;
+    border-radius: 999px !important;
+    font-size: 0.72rem !important;
   }
 
   .sidebar-traject-section .traject-dropdown-container {
-    width: 100% !important;
-    max-width: 100% !important;
+    order: 1;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
     margin: 0 !important;
   }
 
   .sidebar-traject-section .traject-select-dropdown {
-    padding: 3px 1px !important;
-    font-size: 0.60rem !important;
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
     text-overflow: ellipsis !important;
-    height: 26px !important;
-    min-height: 26px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 10px !important;
   }
 
   .sidebar-group-title {
@@ -3741,58 +3776,62 @@ body {
   }
 
   .sidebar-tabs-list {
-    padding: 4px 1px !important;
-    gap: 5px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding: 2px 0 !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .sidebar-tabs-list::-webkit-scrollbar {
+    display: none !important;
   }
 
   .sidebar-tab-btn {
-    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 6px 1px !important;
-    gap: 2px !important;
-    border-radius: 8px !important;
-    text-align: center !important;
-    min-height: 44px !important;
+    width: auto !important;
+    padding: 6px 11px !important;
+    gap: 5px !important;
+    border-radius: 999px !important;
+    text-align: left !important;
+    min-height: 32px !important;
+    white-space: nowrap !important;
   }
 
   .tab-icon {
     width: auto !important;
-    font-size: 1.15rem !important;
+    font-size: 0.9rem !important;
     line-height: 1 !important;
   }
 
   .tab-text-box {
     align-items: center !important;
-    width: 100% !important;
+    width: auto !important;
     margin: 0 !important;
   }
 
   .tab-primary-text {
-    font-size: 0.56rem !important;
-    text-align: center !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-align: left !important;
     white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 58px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
     line-height: 1.1 !important;
   }
 
-  .tab-secondary-text {
-    display: none !important;
-  }
-
-  .tab-pill {
-    display: none !important;
-  }
-
-  .sidebar-tabs-footer {
-    padding: 6px 2px !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 4px !important;
-  }
-
+  .tab-secondary-text,
+  .tab-pill,
+  .sidebar-tabs-footer,
   .sidebar-footer-live {
     display: none !important;
   }
@@ -3800,12 +3839,24 @@ body {
   .app-main-viewport {
     flex: 1 1 0 !important;
     min-width: 0 !important;
+    min-height: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    width: calc(100vw - 66px) !important;
+    height: auto !important;
+    width: 100% !important;
     overflow: hidden !important;
+  }
+
+  .status-filter-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 6px 8px !important;
+  }
+
+  .status-filter-btn {
+    min-width: 0 !important;
+    padding: 5px 4px !important;
+    justify-content: center !important;
   }
 }
 
@@ -7291,6 +7342,85 @@ body {
 
 /* Horizontale stand (Landscape) voor telefoons en compacte tablets */
 @media (orientation: landscape) and (max-height: 560px) {
+  .app-layout-wrapper {
+    flex-direction: column !important;
+  }
+  .app-sidebar-tabs {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 4px 10px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25) !important;
+    overflow: hidden !important;
+  }
+  .sidebar-brand-header {
+    display: none !important;
+  }
+  .sidebar-traject-section {
+    padding: 0 !important;
+    border-bottom: none !important;
+    width: 240px !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  .sidebar-traject-header,
+  .sidebar-group-title,
+  .tab-secondary-text,
+  .tab-pill,
+  .sidebar-tabs-footer {
+    display: none !important;
+  }
+  .sidebar-traject-section .traject-dropdown-container {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .sidebar-traject-section .traject-select-dropdown {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 2px 8px !important;
+    font-size: 0.72rem !important;
+  }
+  .sidebar-tabs-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+  }
+  .sidebar-tabs-list::-webkit-scrollbar {
+    display: none !important;
+  }
+  .sidebar-tab-btn {
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
+    width: auto !important;
+    min-height: 30px !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    gap: 4px !important;
+  }
+  .tab-primary-text {
+    font-size: 0.7rem !important;
+    white-space: nowrap !important;
+    max-width: none !important;
+  }
+  .app-main-viewport {
+    width: 100% !important;
+    height: auto !important;
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+  }
   .my-train-modal {
     align-items: center !important;
     justify-content: center !important;
