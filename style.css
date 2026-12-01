@@ -2114,14 +2114,16 @@ body {
   background: var(--bg-hover);
   border: 1px solid var(--border-light);
   border-left: 4px solid var(--ns-yellow);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   cursor: pointer;
   transition: all 0.15s ease;
-  animation: fadeIn 0.3s ease;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .train-corridor-card.is-driving-card {
@@ -2165,15 +2167,25 @@ body {
 
 .t-top-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
   width: 100%;
+  min-width: 0;
+}
+
+.t-info {
+  flex: 1 1 170px;
+  min-width: 0;
 }
 
 .t-status-badges {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 100%;
   flex-shrink: 0;
 }
 
@@ -3605,55 +3617,8 @@ body {
   }
 }
 
-/* 2. iPads & Tablets (681px tot 1023px): Vaste Sidebar Links (210px breed) */
-@media (max-width: 1023px) and (min-width: 681px) {
-  .app-layout-wrapper {
-    display: flex !important;
-    flex-direction: row !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    width: 100vw !important;
-    overflow: hidden !important;
-  }
-
-  .app-sidebar-tabs {
-    display: flex !important;
-    position: relative !important;
-    transform: none !important;
-    width: 210px !important;
-    min-width: 210px !important;
-    max-width: 210px !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    flex-shrink: 0 !important;
-    z-index: 100 !important;
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.4) !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    overscroll-behavior-y: contain !important;
-    overscroll-behavior-x: none !important;
-    touch-action: pan-y !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-
-  .tab-secondary-text {
-    display: none !important;
-  }
-
-  .app-main-viewport {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    height: 100% !important;
-    height: 100dvh !important;
-    width: calc(100vw - 210px) !important;
-    overflow: hidden !important;
-  }
-}
-
-/* 3. Smartphones & iPhones (<= 680px): Geordende Bovenbalk + Volledige Breedte voor Werkgebied */
-@media (max-width: 680px) {
+/* 2 & 3. Alle Mobiele Devices: Telefoons & Tablets (<= 1023px): Geordende Bovenbalk + Volledige Breedte */
+@media (max-width: 1023px) {
   .app-layout-wrapper {
     display: flex !important;
     flex-direction: column !important;
@@ -3851,8 +3816,15 @@ body {
 
   .status-filter-btn {
     min-width: 0 !important;
-    padding: 5px 4px !important;
+    padding: 5px 3px !important;
+    font-size: 0.65rem !important;
+    gap: 3px !important;
     justify-content: center !important;
+  }
+
+  .trains-between-segment {
+    margin-left: 16px !important;
+    padding: 4px 0 6px 6px !important;
   }
 }
 
