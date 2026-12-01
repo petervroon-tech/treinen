@@ -8065,8 +8065,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.39';
-const APP_BUILD_COMMIT = '1c11006';
+const APP_VERSION = '2.9.40';
+const APP_BUILD_COMMIT = '90cb0e6';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
@@ -8582,10 +8582,10 @@ async function init() {
     });
   }
 
-  // Als automatische detectie bij openen is ingeschakeld: direct de trein detecteren en alle gegevens tonen!
+  // Bij openen alleen op de achtergrond trein + Van/Tot herkennen (modal pas openen na klik op Alle Gegevens)
   if (autoDetect) {
     setTimeout(() => {
-      detectAndShowMyTrain(true);
+      detectAndShowMyTrain(false);
     }, 1000);
   }
 }
