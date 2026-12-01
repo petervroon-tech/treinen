@@ -7484,3 +7484,117 @@ body {
     height: 100% !important;
   }
 }
+
+/* =============================================================
+   18. Typbare Van/Tot Station-invoer met donkere suggestielijst (v2.9.38)
+   ============================================================= */
+.route-planner-bar {
+  position: relative;
+  z-index: 600;
+  overflow: visible !important;
+}
+.rp-selectors-row {
+  overflow: visible !important;
+}
+.rp-field-col {
+  position: relative;
+  min-width: 0;
+}
+.rp-combo-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.rp-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 30px 8px 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  outline: none;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rp-input:focus {
+  border-color: var(--ns-yellow);
+  box-shadow: 0 0 0 2px rgba(255, 201, 23, 0.2);
+}
+.rp-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+.rp-input-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.rp-input-clear:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.rp-suggest-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 900;
+  background: rgba(9, 14, 26, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px;
+}
+.rp-suggest-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #f8fafc;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 9px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  touch-action: manipulation;
+}
+.rp-suggest-item:hover,
+.rp-suggest-item:active {
+  background: rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+}
+.rp-suggest-empty {
+  padding: 10px 12px;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  text-align: center;
+}

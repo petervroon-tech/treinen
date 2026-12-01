@@ -18,7 +18,7 @@ import subprocess
 from datetime import datetime, timezone
 
 APP_NAME = "Treinen"
-DEFAULT_VERSION = "2.9.37"
+DEFAULT_VERSION = "2.9.38"
 
 def leb_u(n: int) -> bytes:
     out = bytearray()

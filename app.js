@@ -4409,11 +4409,12 @@ function applyCustomRoute(fromCode, toCode) {
   appState.activeCorridorKey = customCorridor.id;
   appState.activeCategory = 'custom';
 
-  // Synchroniseer de van/naar dropdown selectoren
+  // Synchroniseer de van/naar dropdown selectoren én type-velden
   const fromSel = document.getElementById('routeFromSelect');
   const toSel = document.getElementById('routeToSelect');
   if (fromSel && fromSel.value !== fromCode) fromSel.value = fromCode;
   if (toSel && toSel.value !== toCode) toSel.value = toCode;
+  syncRouteInputsFromSelects();
 
   // Werk traject dropdown select bij
   const trajectSel = document.getElementById('trajectSelect');
@@ -4517,6 +4518,22 @@ function populateRoutePlannerDropdowns() {
 
   fromSel.value = currentFrom || savedFrom;
   toSel.value = currentTo || savedTo;
+  syncRouteInputsFromSelects();
+}
+
+function syncRouteInputsFromSelects() {
+  [
+    ['routeFromSelect', 'routeFromInput', 'btnClearFromInput'],
+    ['routeToSelect', 'routeToInput', 'btnClearToInput']
+  ].forEach(([selId, inpId, clrId]) => {
+    const sel = document.getElementById(selId);
+    const inp = document.getElementById(inpId);
+    const clr = document.getElementById(clrId);
+    if (!sel || !inp) return;
+    const opt = sel.options[sel.selectedIndex];
+    inp.value = (sel.value && opt) ? opt.text : '';
+    if (clr) clr.style.display = inp.value ? 'inline-flex' : 'none';
+  });
 }
 
 // Bepaal een authentiek perronspoor (bv. 4a, 8b of 1)
@@ -7145,7 +7162,7 @@ function setupNavigation() {
     bar.style.display = shouldShow ? 'block' : 'none';
     btn?.classList.toggle('active', shouldShow);
     if (shouldShow) {
-      document.getElementById('routeFromSelect')?.focus();
+      document.getElementById('routeFromInput')?.focus();
     }
     if (appState.map) {
       setTimeout(() => appState.map.invalidateSize(), 80);
@@ -7188,6 +7205,7 @@ function setupNavigation() {
     fromSel.value = toSel.value;
     toSel.value = temp;
     if (fromSel.value && toSel.value) {
+      syncRouteInputsFromSelects();
       applyCustomRoute(fromSel.value, toSel.value);
     }
   });
@@ -7289,10 +7307,107 @@ function setupNavigation() {
         const toSel = document.getElementById('routeToSelect');
         if (fromSel) fromSel.value = from;
         if (toSel) toSel.value = to;
+        syncRouteInputsFromSelects();
         applyCustomRoute(from, to);
       }
     });
   });
+
+  function initStationTypeahead(inputId, selectId, suggestId, clearBtnId, storageKey) {
+    const inp = document.getElementById(inputId);
+    const sel = document.getElementById(selectId);
+    const box = document.getElementById(suggestId);
+    const clr = document.getElementById(clearBtnId);
+    if (!inp || !sel || !box) return;
+
+    const getOptions = () => Array.from(sel.options)
+      .filter(o => o.value)
+      .map(o => ({ code: o.value, label: o.text, lower: o.text.toLowerCase() }));
+
+    const pickStation = (item) => {
+      sel.value = item.code;
+      inp.value = item.label;
+      if (clr) clr.style.display = 'inline-flex';
+      box.style.display = 'none';
+      try { localStorage.setItem(storageKey, item.code); } catch (e) {}
+      const fromVal = document.getElementById('routeFromSelect')?.value;
+      const toVal = document.getElementById('routeToSelect')?.value;
+      if (fromVal && toVal && fromVal.toLowerCase() !== toVal.toLowerCase()) {
+        applyCustomRoute(fromVal, toVal);
+      }
+    };
+
+    const renderSuggestions = (query) => {
+      const q = (query || '').trim().toLowerCase();
+      const opts = getOptions();
+      let matches;
+      if (!q) {
+        matches = opts.slice(0, 10);
+      } else {
+        const starts = opts.filter(o => o.lower.startsWith(q) || o.code.toLowerCase() === q);
+        const contains = opts.filter(o => !starts.includes(o) && o.lower.includes(q));
+        matches = [...starts, ...contains].slice(0, 12);
+      }
+      if (!matches.length) {
+        box.innerHTML = '<div class="rp-suggest-empty">Geen station gevonden</div>';
+      } else {
+        box.innerHTML = '';
+        matches.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rp-suggest-item';
+          btn.textContent = item.label;
+          btn.addEventListener('pointerdown', (ev) => {
+            ev.preventDefault();
+            pickStation(item);
+          });
+          box.appendChild(btn);
+        });
+      }
+      box.style.display = 'block';
+    };
+
+    inp.addEventListener('focus', () => {
+      inp.select();
+      renderSuggestions('');
+    });
+
+    inp.addEventListener('input', () => {
+      if (clr) clr.style.display = inp.value ? 'inline-flex' : 'none';
+      renderSuggestions(inp.value);
+    });
+
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const q = inp.value.trim().toLowerCase();
+        const opts = getOptions();
+        const best = opts.find(o => o.code.toLowerCase() === q || o.lower.startsWith(q)) ||
+                     opts.find(o => o.lower.includes(q));
+        if (best) pickStation(best);
+      } else if (e.key === 'Escape') {
+        box.style.display = 'none';
+        syncRouteInputsFromSelects();
+      }
+    });
+
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        box.style.display = 'none';
+        syncRouteInputsFromSelects();
+      }, 150);
+    });
+
+    clr?.addEventListener('click', () => {
+      inp.value = '';
+      if (clr) clr.style.display = 'none';
+      inp.focus();
+      renderSuggestions('');
+    });
+  }
+
+  initStationTypeahead('routeFromInput', 'routeFromSelect', 'routeFromSuggest', 'btnClearFromInput', 'treinen_last_from');
+  initStationTypeahead('routeToInput', 'routeToSelect', 'routeToSuggest', 'btnClearToInput', 'treinen_last_to');
 
   // Direct live updaten bij selectie en direct opslaan
   document.getElementById('routeFromSelect')?.addEventListener('change', () => {
@@ -7640,7 +7755,7 @@ function setupNavigation() {
     const btn = document.getElementById('btnToggleRoutePlanner');
     if (bar) bar.style.display = 'block';
     if (btn) btn.classList.add('active');
-    document.getElementById('routeFromSelect')?.focus();
+    document.getElementById('routeFromInput')?.focus();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
@@ -7921,8 +8036,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.37';
-const APP_BUILD_COMMIT = '94ec5a1';
+const APP_VERSION = '2.9.38';
+const APP_BUILD_COMMIT = 'e983fac';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
@@ -8263,7 +8378,7 @@ function initNavMenu() {
           if (bar) {
             bar.style.display = 'block';
             toggleBtn?.classList.add('active');
-            document.getElementById('routeFromSelect')?.focus();
+            document.getElementById('routeFromInput')?.focus();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             if (appState.map) {
               setTimeout(() => appState.map.invalidateSize(), 80);
