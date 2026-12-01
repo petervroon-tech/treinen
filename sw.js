@@ -1,5 +1,5 @@
 // Treinen Service Worker - Versiebeheer & Offline Cache
-const APP_VERSION = '2.9.34';
+const APP_VERSION = '2.9.35';
 const CACHE_NAME = `treinen-cache-v${APP_VERSION}`;
 
 const PRECACHE_ASSETS = [
@@ -51,10 +51,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 100% Network-First voor alle applicatiebestanden: ALTIJD de meest recente versie ophalen!
-  // Pas als er géén internetverbinding is (bv. in een tunnel), val terug op de offline cache.
+  // 100% Network-First met no-store voor alle applicatiebestanden: ook Brave/desktop krijgt altijd direct de nieuwste versie!
   event.respondWith(
-    fetch(event.request, { cache: 'no-cache' })
+    fetch(event.request, { cache: 'no-store' })
       .then((networkRes) => {
         if (networkRes && networkRes.status === 200) {
           const clone = networkRes.clone();
