@@ -1422,21 +1422,7 @@ body {
    Draggable Splitter (Interactief schaalbaar tussen Lijn & Kaart)
 ------------------------------------------------------------- */
 .layout-resizer {
-  width: 8px;
-  cursor: col-resize;
-  background: rgba(255, 255, 255, 0.04);
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
-  border-right: 1px solid rgba(0, 0, 0, 0.6);
-  flex-shrink: 0;
-  position: relative;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
+  display: none !important;
 }
 
 .layout-resizer:hover,
@@ -5476,31 +5462,22 @@ body {
   }
 
   .my-train-dialog {
-    border-radius: 24px 24px 0 0 !important;
+    border-radius: 20px 20px 0 0 !important;
     max-width: 100% !important;
     width: 100% !important;
-    max-height: 85vh !important;
-    max-height: 85dvh !important;
+    max-height: 90vh !important;
+    max-height: 90dvh !important;
     border-bottom: none !important;
     border-left: none !important;
     border-right: none !important;
-    padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
-    animation: slideUpIosSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+    animation: none !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
   }
 
-  @keyframes slideUpIosSheet {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-
   .ios-drag-handle {
-    width: 44px;
-    height: 5px;
-    background: rgba(255, 255, 255, 0.35);
-    border-radius: 3px;
-    margin: 8px auto 4px auto;
+    display: none !important;
   }
 
   /* iPhone Safari No Auto-Zoom: formuliervelden 16px om ongewenste zoom te voorkomen */
@@ -7137,5 +7114,269 @@ body {
   .hud-action-btn.hud-close-btn {
     min-width: 38px;
     padding: 6px 10px !important;
+  }
+}
+
+/* =============================================================
+   17. Strakke Mijn-Trein Indeling, Geen Overlap, Geen Verplaatsbare Onderdelen & Horizontale Stand (v2.9.33)
+   ============================================================= */
+.speed-number-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.speed-meta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.speed-dial-box .speed-value {
+  min-width: 0 !important;
+  display: inline-block !important;
+  line-height: 1 !important;
+}
+.speed-dial-box .speed-unit {
+  display: inline-block;
+  line-height: 1;
+}
+
+.my-train-dir-bar {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.my-train-pill-btn {
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  white-space: nowrap;
+}
+.my-train-pill-dir {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+}
+.my-train-pill-other {
+  background: rgba(255, 201, 23, 0.14);
+  border: 1px solid rgba(255, 201, 23, 0.5);
+  color: #ffc917;
+}
+.my-train-dest-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+/* Geen bewegende/versleepbare animaties op modals & vaste HUD */
+.my-train-modal,
+.station-modal,
+.help-modal,
+.my-train-dialog,
+.station-dialog,
+.help-dialog,
+.live-train-hud {
+  animation: none !important;
+}
+
+/* Mobiel Portrait: compacter Mijn-Trein scherm zonder overlap en zonder afgeknipte kaarten */
+@media (max-width: 680px) {
+  .my-train-header {
+    padding: 10px 14px !important;
+  }
+  .my-train-heading {
+    font-size: 0.95rem !important;
+    line-height: 1.25 !important;
+  }
+  .my-train-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .speed-dial-box {
+    width: 100%;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px;
+    padding: 8px 12px !important;
+    text-align: left !important;
+  }
+  .speed-dial-box .speed-value {
+    font-size: 2rem !important;
+  }
+  .speed-meta-col {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .speed-status-pill {
+    margin-top: 0 !important;
+    white-space: normal !important;
+    text-align: right;
+  }
+  .speed-source-line {
+    font-size: 0.64rem !important;
+    white-space: normal !important;
+  }
+  .hero-line {
+    display: none;
+  }
+  .hero-segment {
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+  .hero-gps-meta {
+    font-size: 0.7rem;
+    margin-top: 2px;
+  }
+  .my-train-dir-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .my-train-pill-btn {
+    width: 100%;
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 0.72rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .my-train-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px 14px !important;
+  }
+  .my-train-card {
+    padding: 8px 10px !important;
+    gap: 2px !important;
+  }
+  .card-label {
+    font-size: 0.62rem !important;
+  }
+  .card-val,
+  .card-val.highlight {
+    font-size: 0.82rem !important;
+    line-height: 1.25 !important;
+  }
+  .card-sub {
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+  }
+  .my-train-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px !important;
+    padding: 6px 14px 10px !important;
+  }
+  .my-train-actions .btn {
+    width: 100%;
+    padding: 9px 10px !important;
+    font-size: 0.75rem !important;
+    justify-content: center;
+  }
+}
+
+/* Horizontale stand (Landscape) voor telefoons en compacte tablets */
+@media (orientation: landscape) and (max-height: 560px) {
+  .my-train-modal {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px !important;
+  }
+  .my-train-dialog {
+    max-width: 96vw !important;
+    width: 96vw !important;
+    max-height: 94dvh !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    padding-bottom: 8px !important;
+  }
+  .my-train-header {
+    padding: 8px 14px !important;
+  }
+  .my-train-body {
+    display: grid;
+    grid-template-columns: minmax(250px, 0.95fr) 1.25fr;
+    gap: 10px;
+    padding: 10px 14px !important;
+    align-items: start;
+  }
+  .my-train-hero {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    border-bottom: none !important;
+    border-radius: 12px;
+    padding: 10px 12px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .my-train-station-selector,
+  .my-train-gps-help-box,
+  .auto-detect-row,
+  .ns-key-details {
+    grid-column: 1 / -1;
+    margin: 0 !important;
+  }
+  .my-train-grid {
+    grid-column: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+  .my-train-actions {
+    grid-column: 2;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+  .station-modal,
+  .help-modal {
+    padding: 8px !important;
+  }
+  .station-dialog,
+  .help-dialog {
+    max-width: 95vw !important;
+    max-height: 94dvh !important;
+    border-radius: 16px !important;
+  }
+  .live-train-hud {
+    bottom: max(6px, env(safe-area-inset-bottom, 6px)) !important;
+    padding: 6px 10px !important;
+    max-width: 96vw !important;
+  }
+}
+
+/* iPads & Tablets in Landscape (vlakke media query voor 100% compatibiliteit) */
+@media (max-width: 1100px) and (min-width: 681px) and (orientation: landscape) {
+  .main-layout {
+    flex-direction: row !important;
+  }
+  .main-layout:not(.view-map):not(.view-list) .corridor-panel,
+  .main-layout.view-split .corridor-panel {
+    display: flex !important;
+    width: clamp(340px, 35vw, 420px) !important;
+    height: 100% !important;
+    border-right: 1px solid var(--border-light);
+  }
+  .main-layout:not(.view-map):not(.view-list) .map-panel,
+  .main-layout.view-split .map-panel {
+    display: flex !important;
+    flex: 1 !important;
+    height: 100% !important;
   }
 }

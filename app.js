@@ -6545,13 +6545,11 @@ function onLiveLocationFix(pos) {
   if (modalMetaEl) {
     if (pos.isTrainTelemetryFallback) {
       modalMetaEl.innerHTML = `
-        📡 <strong>Telefoon-GPS:</strong> Geblokkeerd onder station/treindak &bull; <button type="button" onclick="window.retryGpsPeiling()" style="background:none;border:none;color:#38bdf8;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit;font-weight:700;">🔄 Opnieuw peilen</button><br>
-        🚆 <strong>Live Trein-telemetrie (NDOV Loket):</strong> ${bestTrain.lat.toFixed(5)}, ${bestTrain.lon.toFixed(5)} &bull; Snelheid: <strong>${effectiveSpeed} km/u</strong>
+        📡 Telefoon-GPS onder dak &bull; <button type="button" onclick="window.retryGpsPeiling()" style="background:none;border:none;color:#38bdf8;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit;font-weight:700;">🔄 Opnieuw peilen</button> &bull; 🚆 Live telemetrie: <strong>${effectiveSpeed} km/u</strong>
       `;
     } else {
       modalMetaEl.innerHTML = `
-        📍 <strong>Uw GPS:</strong> ${userLat.toFixed(5)}, ${userLon.toFixed(5)} (±${userAcc}m)${userSpeedKmh ? ` &bull; Snelheid: ${userSpeedKmh} km/u` : ''}<br>
-        🚆 <strong>Trein GPS:</strong> ${bestTrain.lat.toFixed(5)}, ${bestTrain.lon.toFixed(5)} &bull; Afstand tot trein: <strong>${distMeters} meter</strong>
+        📍 GPS ±${userAcc}m${userSpeedKmh ? ` (${userSpeedKmh} km/u)` : ''} &bull; 🚆 Trein op <strong>${distMeters} m</strong>
       `;
     }
   }
@@ -7442,13 +7440,14 @@ function setupNavigation() {
   });
 
   // =============================================================
-  // 11c. Draggable Splitter (Interactief schaalbaar tussen Lijn & Kaart)
+  // 11c. Vaste paneelverhouding (geen versleepbare splitter)
   // =============================================================
   function initLayoutResizer() {
     const resizer = document.getElementById('layoutResizer');
-    const corridor = document.querySelector('.corridor-panel');
-    const layout = document.getElementById('mainLayout');
-    if (!resizer || !corridor || !layout) return;
+    if (resizer) resizer.style.display = 'none';
+    document.documentElement.style.removeProperty('--corridor-width');
+    try { localStorage.removeItem('treinen_corridor_width'); } catch (e) {}
+    return;
 
     // Herstel eerder gekozen paneelbreedte van localStorage
     try {
@@ -7922,8 +7921,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.32';
-const APP_BUILD_COMMIT = '6a892c1';
+const APP_VERSION = '2.9.33';
+const APP_BUILD_COMMIT = 'cc05b57';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
