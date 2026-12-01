@@ -6162,6 +6162,7 @@ function onLiveLocationFix(pos) {
       appState.userLockedTrainId = null;
     }
   }
+  const fmtKm = (m) => `${(Math.max(0, Number(m) || 0) / 1000).toFixed(2)} km`;
   if (!bestTrain) {
     // We hebben wél een werkende GPS/zendmast-fix van de smartphone, maar (nog) geen zekere treinrit-match.
     // Toon direct de GPS/zendmast-status EN de nabije treinen (inclusief HSL) zodat de reiziger direct met 1 tik kan kiezen!
@@ -6177,7 +6178,7 @@ function onLiveLocationFix(pos) {
     if (modalStatusEl) {
       modalStatusEl.className = `speed-status-pill ${spdInfo.cssClass}`;
       modalStatusEl.textContent = isCoarseCell
-        ? `📶 Zendmast-peiling (±${userAcc}m) • Kies evt. uw trein ↓`
+        ? `📶 Zendmast-peiling (±${fmtKm(userAcc)}) • Kies evt. uw trein ↓`
         : ((effectiveSpeed > 15) ? `⚡ ${effectiveSpeed} km/u (Live Smartphone GPS)` : '🛰️ GPS Verbonden (Zoekt treinrit...)');
     }
 
@@ -6198,14 +6199,14 @@ function onLiveLocationFix(pos) {
     const modalSegment = document.getElementById('myTrainSegment');
     if (modalSegment) {
       modalSegment.textContent = isCoarseCell
-        ? `📶 Grove zendmast-peiling (±${userAcc}m) • Tik hieronder direct op uw HSL/IC trein:`
-        : `📍 Live GPS peiling actief (±${userAcc}m) • Zoekt actuele treinrit in NDOV Loket...`;
+        ? `📶 Grove zendmast-peiling (±${fmtKm(userAcc)}) • Tik hieronder direct op uw HSL/IC trein:`
+        : `📍 Live GPS peiling actief (±${fmtKm(userAcc)}) • Zoekt actuele treinrit in NDOV Loket...`;
     }
 
     const modalMetaEl = document.getElementById('myTrainGpsMeta');
     if (modalMetaEl) {
       modalMetaEl.innerHTML = `
-        📍 <strong>Uw ${isCoarseCell ? 'Zendmast-peiling' : 'GPS'}:</strong> ${userLat.toFixed(5)}, ${userLon.toFixed(5)} (±${userAcc}m)${userSpeedKmh !== null ? ` &bull; Snelheid: <strong>${userSpeedKmh} km/u</strong>` : ''}<br>
+        📍 <strong>Uw ${isCoarseCell ? 'Zendmast-peiling' : 'GPS'}:</strong> ${userLat.toFixed(5)}, ${userLon.toFixed(5)} (±${fmtKm(userAcc)})${userSpeedKmh !== null ? ` &bull; Snelheid: <strong>${userSpeedKmh} km/u</strong>` : ''}<br>
         📡 <em>${isCoarseCell ? 'Wacht op nauwkeurige satelliet-lock (treinmetaal/tunnel).' : 'Verbonden met GPS satellieten.'} Kies hieronder evt. handmatig uw trein:</em>
       `;
     }
@@ -6625,7 +6626,7 @@ function onLiveLocationFix(pos) {
       `;
     } else {
       modalMetaEl.innerHTML = `
-        📍 GPS ±${userAcc}m${userSpeedKmh ? ` (${userSpeedKmh} km/u)` : ''} &bull; 🚆 Trein op <strong>${distMeters} m</strong>
+        📍 GPS ±${fmtKm(userAcc)}${userSpeedKmh ? ` (${userSpeedKmh} km/u)` : ''} &bull; 🚆 Trein op <strong>${fmtKm(distMeters)}</strong>
       `;
     }
   }
@@ -6749,7 +6750,7 @@ function onLiveLocationFix(pos) {
         return `
           <button type="button" class="mt-station-chip-btn ${isCurrent ? 'active' : ''}" onclick="window.selectMyTrain('${stTrain.id}')" title="Tik om [${stOp.code}] #${stTrain.trainNum} naar ${stDest} te kiezen">
             <span class="op-badge ${stOp.badgeClass}" style="font-size:0.64rem; padding:1px 4px;">[${stOp.code}]</span>
-            <span>#${stTrain.trainNum} ➔ ${stDest}${stVia} (${stDistM}m)</span>
+            <span>#${stTrain.trainNum} ➔ ${stDest}${stVia} (${fmtKm(stDistM)})</span>
             ${isCurrent ? '<span style="color:#38bdf8; font-weight:800;">✓ Gekozen</span>' : ''}
           </button>
         `;
@@ -8129,8 +8130,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.42';
-const APP_BUILD_COMMIT = '6bc9060';
+const APP_VERSION = '2.9.43';
+const APP_BUILD_COMMIT = 'aa50075';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
