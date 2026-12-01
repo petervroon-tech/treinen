@@ -6023,7 +6023,8 @@ function onLiveLocationFix(pos) {
     // 1. Voorkeursbestemming van de gebruiker (indien gekozen via de wisselknop of bestemming-chips)
     if (appState.userPreferredDirection) {
       const tDest = (t.exactDestination || (t.service && t.service.destination) || '').toLowerCase();
-      const tVia = (t.service && t.service.via ? t.service.via : '').toLowerCase();
+      const rawVia = t.service && t.service.via ? t.service.via : '';
+      const tVia = (Array.isArray(rawVia) ? rawVia.join(', ') : String(rawVia)).toLowerCase();
       const pref = appState.userPreferredDirection.toLowerCase();
       if (tDest.includes(pref) || tVia.includes(pref)) {
         score *= 0.20; // Zeer sterke voorkeur voor de gewenste reisrichting of via-station
@@ -6041,6 +6042,20 @@ function onLiveLocationFix(pos) {
       } else if (dot < -0.05) {
         // Trein beweegt in tegengestelde richting (tegentrein passeert ons op het andere spoor)!
         score += (userSpeedKmh && userSpeedKmh > 15) ? 60.0 : 20.0;
+      }
+    } else if (userHeadingVector && userSpeedKmh && userSpeedKmh > 15) {
+      // Fallback op eindbestemming als er nog geen bewegingsvector is
+      const destName = t.exactDestination || (t.service && t.service.destination) || '';
+      const destSt = destName ? findStationByCode(destName.replace(/\s+C\.?$/i, ' Centraal')) : null;
+      if (destSt) {
+        const dLat = destSt.lat - userLat;
+        const dLon = destSt.lon - userLon;
+        const len = Math.hypot(dLat, dLon);
+        if (len > 0.02) {
+          const dot = (userHeadingVector.dLat * (dLat / len)) + (userHeadingVector.dLon * (dLon / len));
+          if (dot < -0.20) score += 45.0;
+          else if (dot > 0.20) score *= 0.55;
+        }
       }
     }
 
@@ -6457,6 +6472,50 @@ function onLiveLocationFix(pos) {
     isHalting = distFromPrevKm <= 0.45 && (userSpeedKmh === null || userSpeedKmh <= 15);
   }
 
+  // Gebruik altijd de echte NS-API haltelijst / nextStop van deze trein als die bekend zijn,
+  // zodat nooit een station uit een ander traject (bv. Leiden op de HSL-Zuid) wordt getoond!
+  if (bestTrain && bestTrain.service) {
+    const svc = bestTrain.service;
+    const normSt = (s) => String(s || '').trim().replace(/\s+C\.?$/i, ' Centraal');
+    const viaArr = Array.isArray(svc.via)
+      ? svc.via
+      : (typeof svc.via === 'string' ? svc.via.replace(/^via\s+/i, '').split(',').map(s => s.trim()).filter(Boolean) : []);
+    const rawNames = [svc.origin, ...viaArr, svc.destination]
+      .filter(n => n && n !== 'Vertrekstation' && n !== 'Eindbestemming');
+    const nsStations = [];
+    rawNames.forEach(n => {
+      const stObj = findStationByCode(normSt(n));
+      if (stObj && !nsStations.some(x => x.code === stObj.code)) nsStations.push(stObj);
+    });
+
+    const nsNextObj = svc.nextStop ? findStationByCode(normSt(svc.nextStop)) : null;
+    if (nsNextObj) {
+      nextStation = nsNextObj;
+      const nIdx = nsStations.findIndex(s => s.code === nsNextObj.code);
+      if (nIdx > 0) prevStation = nsStations[nIdx - 1];
+      distToNextKm = distanceKm(bestTrain.lat, bestTrain.lon, nextStation.lat, nextStation.lon);
+      distFromPrevKm = prevStation ? distanceKm(bestTrain.lat, bestTrain.lon, prevStation.lat, prevStation.lon) : 0;
+      isHalting = (distToNextKm <= 0.40 || distFromPrevKm <= 0.45) && (userSpeedKmh === null || userSpeedKmh <= 15);
+    } else if (nsStations.length >= 2 && nextStation && !nsStations.some(s => s.code === nextStation.code)) {
+      // Het gekozen corridorstation ligt niet op de echte route van deze trein: bepaal prev/next langs nsStations
+      let bestSeg = 0;
+      let bestSegDist = Infinity;
+      for (let i = 0; i < nsStations.length - 1; i++) {
+        const dMid = distanceKm(bestTrain.lat, bestTrain.lon, nsStations[i].lat, nsStations[i].lon)
+                   + distanceKm(bestTrain.lat, bestTrain.lon, nsStations[i + 1].lat, nsStations[i + 1].lon);
+        if (dMid < bestSegDist) {
+          bestSegDist = dMid;
+          bestSeg = i;
+        }
+      }
+      prevStation = nsStations[bestSeg];
+      nextStation = nsStations[bestSeg + 1];
+      distToNextKm = distanceKm(bestTrain.lat, bestTrain.lon, nextStation.lat, nextStation.lon);
+      distFromPrevKm = distanceKm(bestTrain.lat, bestTrain.lon, prevStation.lat, prevStation.lon);
+      isHalting = distFromPrevKm <= 0.45 && (userSpeedKmh === null || userSpeedKmh <= 15);
+    }
+  }
+
   if (!prevStation) prevStation = { name: 'Vorig station', code: 'NS', lat: bestTrain.lat, lon: bestTrain.lon, sporen: '1' };
   if (!nextStation) nextStation = { name: 'Eerstvolgend station', code: 'NS', lat: bestTrain.lat, lon: bestTrain.lon, sporen: '1' };
 
@@ -6683,7 +6742,9 @@ function onLiveLocationFix(pos) {
         const isCurrent = bestTrain && (stTrain.id === bestTrain.id || (stTrain.trainNum && bestTrain.trainNum && stTrain.trainNum === bestTrain.trainNum));
         const stOp = stTrain.operator || { code: 'Trein', badgeClass: 'op-ns' };
         const stDest = stTrain.exactDestination || (stTrain.service && stTrain.service.destination) || 'Bestemming';
-        const stVia = (stTrain.service && stTrain.service.via) ? ` (${stTrain.service.via.split(',')[0].replace('via ', '')})` : '';
+        const stViaRaw = stTrain.service && stTrain.service.via ? stTrain.service.via : '';
+        const stViaFirst = Array.isArray(stViaRaw) ? (stViaRaw[0] || '') : String(stViaRaw).split(',')[0].replace('via ', '');
+        const stVia = stViaFirst ? ` (${stViaFirst})` : '';
         const stDistM = Math.round(distanceKm(userLat, userLon, stTrain.lat, stTrain.lon) * 1000);
         return `
           <button type="button" class="mt-station-chip-btn ${isCurrent ? 'active' : ''}" onclick="window.selectMyTrain('${stTrain.id}')" title="Tik om [${stOp.code}] #${stTrain.trainNum} naar ${stDest} te kiezen">
@@ -6718,7 +6779,10 @@ function onLiveLocationFix(pos) {
     const options = new Set();
     if (defaultDest) options.add(defaultDest);
     if (bestTrain.service && bestTrain.service.via) {
-      bestTrain.service.via.replace(/^via\s+/i, '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 4).forEach(v => options.add(v));
+      const viaList = Array.isArray(bestTrain.service.via)
+        ? bestTrain.service.via
+        : String(bestTrain.service.via).replace(/^via\s+/i, '').split(',').map(s => s.trim()).filter(Boolean);
+      viaList.slice(0, 4).forEach(v => options.add(v));
     }
     if (origin) options.add(origin);
 
@@ -8065,8 +8129,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.40';
-const APP_BUILD_COMMIT = '3ff41e4';
+const APP_VERSION = '2.9.41';
+const APP_BUILD_COMMIT = 'e47e05d';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
