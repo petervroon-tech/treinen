@@ -5823,42 +5823,48 @@ function onLiveLocationFix(pos) {
 
   // Bewaar de vorige GPS-fix VÓÓR het overschrijven, zodat koersvectoren en snelheden exact kloppen
   const prevGpsFix = appState.lastGpsFix;
+  const prevMovedFix = appState.lastMovedGpsFix || prevGpsFix;
+  const hasHardwareSpeed = (typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed) && pos.coords.speed >= 0);
 
-  // Bereken de live rijsnelheid in km/u (hardware GPS van de smartphone)
+  // Bereken de live rijsnelheid in km/u (hardware GPS van de smartphone, of delta tussen écht gewijzigde posities)
   let rawGpsSpeed = null;
-  if (typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed) && pos.coords.speed >= 0) {
+  if (hasHardwareSpeed) {
     rawGpsSpeed = (pos.coords.speed < 0.6) ? 0 : Math.round(pos.coords.speed * 3.6);
-  } else if (prevGpsFix && prevGpsFix.time) {
-    const dtSeconds = (now - prevGpsFix.time) / 1000;
-    // Bereken delta uitsluitend als er meettijd verstreken is (1 tot 30 seconden)
-    if (dtSeconds >= 0.8 && dtSeconds <= 30) {
-      const dKm = distanceKm(prevGpsFix.lat, prevGpsFix.lon, userLat, userLon);
+  } else if (prevMovedFix && prevMovedFix.time && (prevMovedFix.lat !== userLat || prevMovedFix.lon !== userLon)) {
+    const dtSeconds = (now - prevMovedFix.time) / 1000;
+    // Bereken delta uitsluitend als er meettijd verstreken is (0.8 tot 45 seconden)
+    if (dtSeconds >= 0.8 && dtSeconds <= 45) {
+      const dKm = distanceKm(prevMovedFix.lat, prevMovedFix.lon, userLat, userLon);
       const dMeters = dKm * 1000;
       if (dMeters >= 30) {
         const calcSpeed = Math.round((dKm / dtSeconds) * 3600);
-        if (calcSpeed <= 250) {
+        if (calcSpeed <= 320) {
           rawGpsSpeed = calcSpeed;
         }
-      } else if (dtSeconds >= 3.5 && dMeters < 15) {
+      } else if (dtSeconds >= 5.0 && dMeters < 15) {
         rawGpsSpeed = 0; // Trein staat stil op station of voor wissel
       }
     }
   }
 
-  // Filter GPS-sprongen (geen enkele reguliere trein in NL rijdt 250+ km/u)
+  // Filter GPS-sprongen (geen enkele trein in NL rijdt 320+ km/u)
   let userSpeedKmh = null;
   if (rawGpsSpeed !== null) {
     if (rawGpsSpeed <= 2) {
       userSpeedKmh = 0;
-    } else if (rawGpsSpeed <= 250) {
+    } else if (rawGpsSpeed <= 320) {
       userSpeedKmh = rawGpsSpeed;
     }
   }
-  // Zendmast-peiling (nauwkeurigheid > 400 m): snelheid uit de telefoon is dan onbetrouwbaar
-  // (springende posities geven 0 of onzinwaarden) -> gebruik de snelheid van de trein zelf
-  if (userAcc > 400) userSpeedKmh = null;
+  // Bij grove zendmast-peiling zonder hardware-snelheid: delta-positie is onbetrouwbaar -> val terug op trein-feed
+  if ((userAcc > 400 && !hasHardwareSpeed) || userAcc > 1500) {
+    userSpeedKmh = null;
+  }
 
   if (!pos.isTrainTelemetryFallback) {
+    if (!appState.lastMovedGpsFix || appState.lastMovedGpsFix.lat !== userLat || appState.lastMovedGpsFix.lon !== userLon) {
+      appState.lastMovedGpsFix = { lat: userLat, lon: userLon, time: now };
+    }
     appState.lastGpsFix = {
       lat: userLat,
       lon: userLon,
@@ -6546,8 +6552,8 @@ function onLiveLocationFix(pos) {
 
   let effectiveSpeed = 0;
   let speedSource = 'feed';
-  // Echte GPS-snelheid van de telefoon is altijd leidend (tot 320 km/u bij nauwkeurige GPS, of tot maxPermissibleSpeed)
-  const gpsCap = (userAcc <= 65) ? 320 : maxPermissibleSpeed;
+  // Echte GPS-snelheid van de telefoon is altijd leidend (tot 320 km/u bij hardware-GPS of nauwkeurige fix)
+  const gpsCap = (hasHardwareSpeed && userAcc <= 1500) || (userAcc <= 120) ? 320 : maxPermissibleSpeed;
   if (userSpeedKmh !== null && userSpeedKmh >= 3 && userSpeedKmh <= gpsCap) {
     speedSource = 'gps';
     effectiveSpeed = userSpeedKmh;
@@ -6633,7 +6639,7 @@ function onLiveLocationFix(pos) {
       `;
     } else {
       modalMetaEl.innerHTML = `
-        📍 GPS ±${fmtKm(userAcc)}${userSpeedKmh ? ` (${userSpeedKmh} km/u)` : ''} &bull; 🚆 Trein op <strong>${fmtKm(distMeters)}</strong>
+        📍 GPS-snelheid: <strong>${userSpeedKmh !== null ? `${userSpeedKmh} km/u` : `${effectiveSpeed} km/u (trein-feed)`}</strong> &bull; Nauwk.: ±${fmtKm(userAcc)} &bull; Trein op <strong>${fmtKm(distMeters)}</strong>
       `;
     }
   }
@@ -8136,8 +8142,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.44';
-const APP_BUILD_COMMIT = '2477e63';
+const APP_VERSION = '2.9.45';
+const APP_BUILD_COMMIT = '970ff2e';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
