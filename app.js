@@ -864,8 +864,6 @@ function paintSpeedSource(src) {
   const txt = speedSourceText(src);
   const m = document.getElementById('myTrainSpeedSource');
   if (m) m.textContent = txt;
-  const h = document.getElementById('hudSpeedSource');
-  if (h) h.textContent = txt;
 }
 
 export function getSpeedBadgeInfo(speed) {
@@ -7557,13 +7555,13 @@ function setupNavigation() {
   // 11b. Responsieve Weergave Schakelaar (Smartphones, iPads & Laptops)
   // =============================================================
   const isDesktopScreen = () => window.innerWidth >= 1024;
-  let currentAppViewMode = isDesktopScreen() ? 'split' : 'list';
+  let currentAppViewMode = 'list';
 
   window.setAppViewMode = function(mode) {
     const isDesktop = isDesktopScreen();
     let effectiveMode = mode;
-    if (!effectiveMode) {
-      effectiveMode = isDesktop ? 'split' : 'list';
+    if (!effectiveMode || effectiveMode === 'split') {
+      effectiveMode = 'list';
     }
     currentAppViewMode = effectiveMode;
     const layout = document.getElementById('mainLayout');
@@ -8150,8 +8148,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.46';
-const APP_BUILD_COMMIT = '4421ad0';
+const APP_VERSION = '2.9.47';
+const APP_BUILD_COMMIT = '08c09c3';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
@@ -8564,7 +8562,7 @@ async function init() {
   initMap();
   startRailMotionEngine();
   setupNavigation();
-  const defaultMode = (window.innerWidth >= 1024) ? 'split' : 'list';
+  const defaultMode = 'list';
   window.setAppViewMode(defaultMode);
   // Geen nep-communicatie: er is geen publieke bron voor GSM-R / verkeersleidingsberichten
   initVersionManagement();

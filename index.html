@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <link rel="stylesheet" href="./style.css?v=2.9.46_4421ad0">
-  <link rel="manifest" href="./manifest.json?v=2.9.46_4421ad0">
+  <link rel="stylesheet" href="./style.css?v=2.9.47_08c09c3">
+  <link rel="manifest" href="./manifest.json?v=2.9.47_08c09c3">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23003082'/><circle cx='50' cy='50' r='36' fill='%23ffc917'/><polygon points='40,25 75,50 40,75' fill='%23003082'/></svg>">
 </head>
 <body>
@@ -119,22 +119,13 @@
           <span class="tab-pill">Kaart</span>
         </button>
 
-        <button id="btnTabList" class="sidebar-tab-btn" data-view="list" type="button" title="Toon treinenlijst op station">
+        <button id="btnTabList" class="sidebar-tab-btn active" data-view="list" type="button" title="Toon treinenlijst op station">
           <span class="tab-icon">📋</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Treinenlijst</span>
             <span class="tab-secondary-text">Perrons &amp; tijden</span>
           </div>
           <span class="tab-pill">Lijst</span>
-        </button>
-
-        <button id="btnTabSplit" class="sidebar-tab-btn active" data-view="split" type="button" title="Kaart en treinenlijst gelijktijdig naast elkaar">
-          <span class="tab-icon">🌗</span>
-          <div class="tab-text-box">
-            <span class="tab-primary-text">Gesplitst Scherm</span>
-            <span class="tab-secondary-text">Kaart &amp; lijst samen</span>
-          </div>
-          <span class="tab-pill tab-pill-split">Split</span>
         </button>
 
         <!-- Categorie: Live Reis & GPS Telemetrie -->
@@ -325,10 +316,7 @@
 
   <!-- Verborgen compatibiliteitsknoppen voor mobiele weergave & dock -->
   <nav class="mobile-view-bar" role="tablist" aria-label="Weergave schakelaar" style="display: none;" aria-hidden="true">
-    <button id="btnMobileSplit" class="mobile-view-btn active" data-view="split" type="button">
-      <span>🌓 Split Screen</span>
-    </button>
-    <button id="btnMobileList" class="mobile-view-btn" data-view="list" type="button">
+    <button id="btnMobileList" class="mobile-view-btn active" data-view="list" type="button">
       <span>📋 Lijn &amp; Status</span>
     </button>
     <button id="btnMobileMap" class="mobile-view-btn" data-view="map" type="button">
@@ -608,18 +596,6 @@
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
-
-            <button type="button" class="nav-menu-item" data-nav="view-split">
-              <div class="menu-item-icon-box icon-split">🌗</div>
-              <div class="menu-item-content">
-                <div class="menu-item-badge-wrap">
-                  <span class="menu-item-title">Gesplitst Scherm (Split)</span>
-                  <span class="menu-pill-info">Split-View</span>
-                </div>
-                <span class="menu-item-desc">Kaart en treinenlijst tegelijk naast elkaar op laptops/iPads of boven elkaar op de smartphone.</span>
-              </div>
-              <span class="menu-item-arrow">➔</span>
-            </button>
           </div>
         </section>
 
@@ -767,7 +743,7 @@
         <div class="my-train-title-group">
           <span id="myTrainOpBadge" class="op-badge op-ns">[GPS]</span>
           <h3 id="myTrainTitle" class="my-train-heading">U zit in Trein #1762</h3>
-          <span id="gpsModalVersion" class="modal-version-tag">GPS v2.9.46</span>
+          <span id="gpsModalVersion" class="modal-version-tag">GPS v2.9.47</span>
         </div>
         <button id="btnCloseMyTrain" class="btn-close-modal" type="button" aria-label="Sluiten">✕</button>
       </div>
@@ -1176,7 +1152,7 @@
     </button>
   </nav>
 
-  <script src="./stations.js?v=2.9.46_4421ad0"></script>
-  <script type="module" src="./app.js?v=2.9.46_4421ad0"></script>
+  <script src="./stations.js?v=2.9.47_08c09c3"></script>
+  <script type="module" src="./app.js?v=2.9.47_08c09c3"></script>
 </body>
 </html>
