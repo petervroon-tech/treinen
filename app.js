@@ -6520,29 +6520,29 @@ function onLiveLocationFix(pos) {
   if (!nextStation) nextStation = { name: 'Eerstvolgend station', code: 'NS', lat: bestTrain.lat, lon: bestTrain.lon, sporen: '1' };
 
   // Bepaal de veilige, realistische rijsnelheid van de trein (nooit 400+ km/u)
-  let maxPermissibleSpeed = 160; // Standaard maximum op Nederlands hoofdspoor (Utrecht - Amsterdam viersporig / Hanzelijn)
+  let maxPermissibleSpeed = 160; // Standaard maximum op Nederlands hoofdspoor
   const opCode = (bestTrain && bestTrain.operator && bestTrain.operator.code) ? bestTrain.operator.code.toLowerCase() : '';
+  const tNumInt = parseInt(bestTrain && bestTrain.trainNum, 10) || 0;
+  const matStr = String((bestTrain && (bestTrain.matnummer || bestTrain.matnrString)) || '');
+  const isHslTrain = opCode.includes('ice') || opCode.includes('eurostar') ||
+    (bestTrain && bestTrain.operator && (bestTrain.operator.category === 'hsl' || bestTrain.operator.category === 'international')) ||
+    (matchedCorridor && matchedCorridor.id && (matchedCorridor.id.includes('breda') || matchedCorridor.id.includes('hsl'))) ||
+    /NS_31\d\d|NS_32\d\d|NS_186/i.test(matStr) ||
+    (tNumInt >= 1100 && tNumInt <= 1199) || (tNumInt >= 1800 && tNumInt <= 1899) ||
+    (tNumInt >= 9200 && tNumInt <= 9399);
   if (opCode.includes('arriva') || opCode.includes('blauwnet') || opCode.includes('qbuzz') || opCode.includes('keolis')) {
     maxPermissibleSpeed = 140; // Regionale lijnen
-  } else if (opCode.includes('ice') || opCode.includes('eurostar') || (bestTrain && bestTrain.operator && (bestTrain.operator.category === 'hsl' || bestTrain.operator.category === 'international'))) {
-    maxPermissibleSpeed = 250; // HSL & ICE International (tot 200-250 km/u)
+  } else if (isHslTrain) {
+    maxPermissibleSpeed = 250; // HSL-Zuid (ICNG / Intercity Direct tot 200 km/u) & ICE / Eurostar (tot 250-300 km/u)
   }
 
   let effectiveSpeed = 0;
   let speedSource = 'feed';
-  if (userSpeedKmh !== null && userSpeedKmh >= 3 && userSpeedKmh <= maxPermissibleSpeed) {
+  // Echte GPS-snelheid van de telefoon is altijd leidend (tot 320 km/u bij nauwkeurige GPS, of tot maxPermissibleSpeed)
+  const gpsCap = (userAcc <= 65) ? 320 : maxPermissibleSpeed;
+  if (userSpeedKmh !== null && userSpeedKmh >= 3 && userSpeedKmh <= gpsCap) {
     speedSource = 'gps';
-    if (bestTrain && typeof bestTrain.speed === 'number' && bestTrain.speed > 5 && bestTrain.speed <= maxPermissibleSpeed) {
-      // Als telemetrie van trein en GPS beide snel zijn: controleer op consistentie
-      const diff = Math.abs(userSpeedKmh - bestTrain.speed);
-      if (diff < 20) {
-        effectiveSpeed = Math.round(0.75 * userSpeedKmh + 0.25 * bestTrain.speed);
-      } else {
-        effectiveSpeed = userSpeedKmh; // Bij afwijking is GPS van de reiziger in de trein leidend!
-      }
-    } else {
-      effectiveSpeed = userSpeedKmh;
-    }
+    effectiveSpeed = userSpeedKmh;
   } else if (bestTrain && typeof bestTrain.speed === 'number') {
     effectiveSpeed = Math.min(maxPermissibleSpeed, bestTrain.speed);
     speedSource = bestTrain.speedSource || 'feed';
@@ -6551,7 +6551,7 @@ function onLiveLocationFix(pos) {
     speedSource = 'geen';
   }
 
-  if (effectiveSpeed > maxPermissibleSpeed) {
+  if (speedSource !== 'gps' && effectiveSpeed > maxPermissibleSpeed) {
     effectiveSpeed = maxPermissibleSpeed;
   }
 
@@ -8129,8 +8129,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.41';
-const APP_BUILD_COMMIT = '0dfea42';
+const APP_VERSION = '2.9.42';
+const APP_BUILD_COMMIT = '04ea80a';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
