@@ -4395,12 +4395,15 @@ function buildCustomRoute(fromCode, toCode) {
   };
 }
 
-function applyCustomRoute(fromCode, toCode) {
-  // Sla altijd direct op in localStorage zodat het laatst gekozen (Tot/Van) station als standaard behouden blijft
-  try {
-    if (fromCode) localStorage.setItem('treinen_last_from', fromCode);
-    if (toCode) localStorage.setItem('treinen_last_to', toCode);
-  } catch (e) {}
+function applyCustomRoute(fromCode, toCode, options = {}) {
+  const isAutoFromTrain = Boolean(options && options.autoFromMyTrain);
+  // Sla handmatig gekozen Van/Tot op in localStorage
+  if (!isAutoFromTrain) {
+    try {
+      if (fromCode) localStorage.setItem('treinen_last_from', fromCode);
+      if (toCode) localStorage.setItem('treinen_last_to', toCode);
+    } catch (e) {}
+  }
 
   const customCorridor = buildCustomRoute(fromCode, toCode);
   if (!customCorridor) return;
@@ -4442,26 +4445,30 @@ function applyCustomRoute(fromCode, toCode) {
   document.querySelectorAll('.status-filter-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('btnFilterAll')?.classList.add('active');
 
-  // Reset eventueel vergrendelde trein zodat GPS direct de trein in de nieuwe reisrichting matcht
-  appState.userLockedTrainId = null;
-  appState.userPreferredDirection = null;
-  appState.myTrain = null;
+  if (!isAutoFromTrain) {
+    // Reset eventueel vergrendelde trein zodat GPS direct de trein in de nieuwe reisrichting matcht
+    appState.userLockedTrainId = null;
+    appState.userPreferredDirection = null;
+    appState.myTrain = null;
+  }
 
   renderCorridorOnMap(customCorridor);
   updateLineOverview();
-  playAuthenticNSChime();
+  if (!isAutoFromTrain) {
+    playAuthenticNSChime();
 
-  // Re-evalueer direct de treinmatch op basis van het nieuwe traject
-  if (appState.lastGpsFix) {
-    onLiveLocationFix({
-      coords: {
-        latitude: appState.lastGpsFix.lat,
-        longitude: appState.lastGpsFix.lon,
-        accuracy: appState.lastGpsFix.acc || 15,
-        speed: (appState.lastGpsFix.speed ? appState.lastGpsFix.speed / 3.6 : 0),
-        heading: appState.lastGpsFix.heading
-      }
-    });
+    // Re-evalueer direct de treinmatch op basis van het nieuwe traject
+    if (appState.lastGpsFix) {
+      onLiveLocationFix({
+        coords: {
+          latitude: appState.lastGpsFix.lat,
+          longitude: appState.lastGpsFix.lon,
+          accuracy: appState.lastGpsFix.acc || 15,
+          speed: (appState.lastGpsFix.speed ? appState.lastGpsFix.speed / 3.6 : 0),
+          heading: appState.lastGpsFix.heading
+        }
+      });
+    }
   }
 
   // Als de Mijn Trein modal open staat, werk direct de titel, badge en treinenlijst bij
@@ -6685,12 +6692,10 @@ function onLiveLocationFix(pos) {
     const autoFromSt = findStationByCode(normStName(originName)) || prevStation;
     const autoToSt = findStationByCode(normStName(myExactDest)) || nextStation;
     if (autoFromSt && autoToSt && autoFromSt.code !== autoToSt.code) {
-      const fromSel = document.getElementById('routeFromSelect');
-      const toSel = document.getElementById('routeToSelect');
-      if (fromSel && toSel && (fromSel.value !== autoFromSt.code || toSel.value !== autoToSt.code)) {
-        fromSel.value = autoFromSt.code;
-        toSel.value = autoToSt.code;
-        syncRouteInputsFromSelects();
+      const syncKey = `${bestTrain.trainNum}:${autoFromSt.code}->${autoToSt.code}`;
+      if (appState.autoSyncedTrainRouteKey !== syncKey) {
+        appState.autoSyncedTrainRouteKey = syncKey;
+        applyCustomRoute(autoFromSt.code, autoToSt.code, { autoFromMyTrain: true });
       }
       const summaryEl = document.getElementById('rpRouteSummary');
       if (summaryEl) {
@@ -7283,6 +7288,7 @@ function setupNavigation() {
     if (e.target.value === 'custom-route') {
       toggleRoutePlannerBar(true);
     } else {
+      appState.userPickedCustomRoute = true;
       switchCorridor(e.target.value);
     }
   });
@@ -8130,8 +8136,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.43';
-const APP_BUILD_COMMIT = '7fa28be';
+const APP_VERSION = '2.9.44';
+const APP_BUILD_COMMIT = '299b86e';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
