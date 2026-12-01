@@ -3327,10 +3327,10 @@ function updateLineOverview() {
     if (isHslAmfBd) {
       metaEl.innerHTML = `⚡ <strong>Hogesnelheidslijn (HSL-Zuid)</strong> &bull; Vervoerder: ${corridor.operator} &bull; Snelheden tot 160-200 km/u &bull; ${corridor.stations.length} Stations`;
     } else {
-      metaEl.textContent = `Vervoerder: ${corridor.operator} &bull; ${corridor.stations.length} Baanvakstations`;
+      metaEl.textContent = `Vervoerder: ${corridor.operator} • ${corridor.stations.length} Baanvakstations`;
     }
   }
-  if (statusFooterEl) statusFooterEl.textContent = `Lijn: ${corridor.shortName} &bull; Vervoerder: ${corridor.operator}`;
+  if (statusFooterEl) statusFooterEl.textContent = `Lijn: ${corridor.shortName} • Vervoerder: ${corridor.operator}`;
 
   // Filter treinen die op deze corridor rijden (en eventueel op beweging)
   const matchedTrains = [];
@@ -6611,9 +6611,17 @@ function onLiveLocationFix(pos) {
         : `➔ <strong>${myExactDest}</strong> &bull; Volgend: ${nextStation.name} (~${distToNextKm.toFixed(1)} km${etaMin ? ` • ${etaMin} min` : ''})`;
     }
 
+    const hudSpeedToShow = (userSpeedKmh !== null && !isHalting) ? userSpeedKmh : effectiveSpeed;
     const spdValEl = document.getElementById('hudSpeedVal');
-    if (spdValEl) spdValEl.textContent = effectiveSpeed;
+    if (spdValEl) spdValEl.textContent = hudSpeedToShow;
     paintSpeedSource(speedSource);
+    const hudTimeStr = new Date().toLocaleTimeString('nl-NL', { hour12: false });
+    const hudSrcEl = document.getElementById('hudSpeedSource');
+    if (hudSrcEl) {
+      hudSrcEl.textContent = (userSpeedKmh !== null)
+        ? `📍 GPS-snelheid: ${userSpeedKmh} km/u • ⏱️ ${hudTimeStr}`
+        : `🚆 Trein-feed: ${effectiveSpeed} km/u • ⏱️ ${hudTimeStr}`;
+    }
 
     const spdBadgeEl = document.getElementById('hudSpeedBadge');
     if (spdBadgeEl) {
@@ -8142,8 +8150,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.45';
-const APP_BUILD_COMMIT = 'c032e0c';
+const APP_VERSION = '2.9.46';
+const APP_BUILD_COMMIT = '4c494c2';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {

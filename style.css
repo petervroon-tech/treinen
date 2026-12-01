@@ -1642,17 +1642,14 @@ body {
 }
 
 .floating-expand-btn {
-  position: absolute;
-  top: 12px;
-  left: 12px;
+  position: relative;
   z-index: 500;
   background: rgba(0, 25, 72, 0.94);
-  backdrop-filter: blur(8px);
   border: 1.5px solid var(--ns-yellow);
   color: #ffffff;
-  padding: 7px 13px;
-  border-radius: 8px;
-  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
