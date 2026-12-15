@@ -3342,6 +3342,8 @@ function updateLineOverview() {
 
     const match = matchTrainToCorridor(t, corridor);
     if (match) {
+      // Bij een gekozen Van -> Tot richting alleen treinen in die reisrichting tonen (geen tegentreinen de andere kant op)
+      if (corridor.isCustomRoute && typeof match === 'object' && match.isReverse) return;
       const segIdx = typeof match === 'object' ? match.segmentIndex : findNearestSegment(t, corridor);
       t.segmentIndex = segIdx;
       if (typeof match === 'object') {
@@ -3363,7 +3365,9 @@ function updateLineOverview() {
   if (countEl) {
     const revCount = matchedTrains.filter(t => t.isReverse).length;
     const fwdCount = matchedTrains.length - revCount;
-    countEl.innerHTML = `Actieve treinen: <strong>${matchedTrains.length}</strong> (➔ ${fwdCount} trajectrichting &bull; 🔄 ${revCount} tegentrein${revCount === 1 ? '' : 'en'})`;
+    countEl.innerHTML = corridor.isCustomRoute
+      ? `Actieve treinen in deze richting: <strong>${matchedTrains.length}</strong>`
+      : `Actieve treinen: <strong>${matchedTrains.length}</strong> (➔ ${fwdCount} trajectrichting &bull; 🔄 ${revCount} tegentrein${revCount === 1 ? '' : 'en'})`;
   }
 
   // Bouw het heldere stationsdiagram met live snelheden & operator badges
@@ -6750,8 +6754,8 @@ function onLiveLocationFix(pos) {
     if (isFreight) return false;
     const d = distanceKm(userLat, userLon, t.lat, t.lon);
     if (d > maxNearbyDist) return false;
-    // Als de reiziger rijdt op snelheid, sluit dan tegentreinen die ons passeren uit van de keuzelijst
-    if (effectiveSpeed > 25 && userHeadingVector) {
+    // Als de reiziger rijdt (> 8 km/u), sluit dan tegentreinen die de andere kant op rijden uit van de keuzelijst
+    if (effectiveSpeed > 8 && userHeadingVector) {
       const tMotion = getTrainMotionVector(t, activeCorridor);
       if (tMotion) {
         const dot = (userHeadingVector.dLat * tMotion.dLat) + (userHeadingVector.dLon * tMotion.dLon);
@@ -8186,8 +8190,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.55';
-const APP_BUILD_COMMIT = 'c4f16ab';
+const APP_VERSION = '2.9.56';
+const APP_BUILD_COMMIT = '5e3b00d';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
