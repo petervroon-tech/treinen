@@ -6715,7 +6715,12 @@ function onLiveLocationFix(pos) {
   }
 
   // Automatisch Van -> Tot van uw huidige trein invullen in het scherm (tenzij gebruiker zelf een traject koos)
-  if (!appState.userPickedCustomRoute) {
+  // Op een laptop (>= 1024px) zonder echte GPS alleen automatisch invullen als de gebruiker zelf een trein heeft gekozen
+  const isReliableForAutoRoute = Boolean(
+    (appState.userLockedTrainId && bestTrain.id === appState.userLockedTrainId) ||
+    (window.innerWidth < 1024 && userAcc <= 400)
+  );
+  if (!appState.userPickedCustomRoute && isReliableForAutoRoute) {
     const normStName = (s) => String(s || '').trim().replace(/\s+C\.?$/i, ' Centraal');
     const originName = (bestTrain.service && bestTrain.service.origin && bestTrain.service.origin !== 'Vertrekstation')
       ? bestTrain.service.origin : '';
@@ -8181,8 +8186,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.53';
-const APP_BUILD_COMMIT = 'd587857';
+const APP_VERSION = '2.9.54';
+const APP_BUILD_COMMIT = 'fe714c8';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
