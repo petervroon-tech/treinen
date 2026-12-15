@@ -18,7 +18,7 @@ import subprocess
 from datetime import datetime, timezone
 
 APP_NAME = "Treinen"
-DEFAULT_VERSION = "2.9.52"
+DEFAULT_VERSION = "2.9.53"
 
 def leb_u(n: int) -> bytes:
     out = bytearray()
@@ -424,6 +424,7 @@ def verify_regression_guards():
         ("NS_PROXY_URL gekoppeld", "treinen.petervroon.workers.dev" in app_code),
         ("NS PASSING-filter actief", "st.status !== 'PASSING'" in app_code),
         ("Fysieke controle op nsNextStop", "nsNextIsPlausible" in app_code),
+        ("Volledige NS-haltelijst bewaard (geen slice-afkapping)", "train.service.nsAllStops" in app_code and "train.service.nextStop = ns.nextStop" in app_code),
         ("HSL/GPS snelheid niet gecapt op 160", "const gpsCap =" in app_code and "320" in app_code),
         ("GPS in kilometers (fmtKm)", "const fmtKm =" in app_code),
         ("Startup opent modal niet automatisch", "detectAndShowMyTrain(false)" in app_code),

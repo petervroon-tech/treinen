@@ -2233,6 +2233,8 @@ export function parseTrain(raw) {
       train.service.destination = ns.destination;
       train.service.origin = ns.origin;
       train.service.via = ns.via.length ? `via ${ns.via.slice(0, 6).join(', ')}` : '';
+      train.service.nsAllStops = [ns.origin, ...ns.via, ns.destination];
+      train.service.nextStop = ns.nextStop || null;
     }
     if (ns.delayMin !== null) {
       train.delayMin = ns.delayMin;
@@ -6492,8 +6494,9 @@ function onLiveLocationFix(pos) {
     const viaArr = Array.isArray(svc.via)
       ? svc.via
       : (typeof svc.via === 'string' ? svc.via.replace(/^via\s+/i, '').split(',').map(s => s.trim()).filter(Boolean) : []);
-    const rawNames = [svc.origin, ...viaArr, svc.destination]
-      .filter(n => n && n !== 'Vertrekstation' && n !== 'Eindbestemming');
+    const rawNames = (Array.isArray(svc.nsAllStops) && svc.nsAllStops.length >= 2)
+      ? svc.nsAllStops
+      : [svc.origin, ...viaArr, svc.destination].filter(n => n && n !== 'Vertrekstation' && n !== 'Eindbestemming');
     const nsStations = [];
     rawNames.forEach(n => {
       const stObj = findStationByCode(normSt(n));
@@ -8178,8 +8181,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.52';
-const APP_BUILD_COMMIT = 'efe309f';
+const APP_VERSION = '2.9.53';
+const APP_BUILD_COMMIT = 'd194396';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
