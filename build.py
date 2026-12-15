@@ -18,7 +18,7 @@ import subprocess
 from datetime import datetime, timezone
 
 APP_NAME = "Treinen"
-DEFAULT_VERSION = "2.9.51"
+DEFAULT_VERSION = "2.9.52"
 
 def leb_u(n: int) -> bytes:
     out = bytearray()
@@ -411,6 +411,35 @@ def verify_js_syntax():
         print("✅ JS syntax verificatie geslaagd (geen SyntaxError in app.js)")
 
 
+def verify_regression_guards():
+    base_dir = os.path.dirname(__file__)
+    with open(os.path.join(base_dir, "app.js"), "r", encoding="utf-8") as f:
+        app_code = f.read()
+    with open(os.path.join(base_dir, "index.html"), "r", encoding="utf-8") as f:
+        html_code = f.read()
+    with open(os.path.join(base_dir, "style.css"), "r", encoding="utf-8") as f:
+        css_code = f.read()
+
+    checks = [
+        ("NS_PROXY_URL gekoppeld", "treinen.petervroon.workers.dev" in app_code),
+        ("NS PASSING-filter actief", "st.status !== 'PASSING'" in app_code),
+        ("Fysieke controle op nsNextStop", "nsNextIsPlausible" in app_code),
+        ("HSL/GPS snelheid niet gecapt op 160", "const gpsCap =" in app_code and "320" in app_code),
+        ("GPS in kilometers (fmtKm)", "const fmtKm =" in app_code),
+        ("Startup opent modal niet automatisch", "detectAndShowMyTrain(false)" in app_code),
+        ("Geen Split Screen knoppen in UI", "btnTabSplit" not in html_code and "btnMobileSplit" not in html_code),
+        ("Geen versleepbare ios-drag-handle", "ios-drag-handle" not in html_code),
+        ("NS-sleutel Toon/Kopieer standaard verborgen", 'id="btnNsKeyToggle"' in html_code and 'style="display: none;"' in html_code),
+        ("Actieknoppen blauw i.p.v. wit", ".my-train-actions .btn-secondary" in css_code and "#0284c7" in css_code),
+        ("Onderste lijst horizontaal vergrendeld", "overflow-x: hidden !important;" in css_code and "touch-action: pan-y !important;" in css_code),
+    ]
+    failed = [name for name, ok in checks if not ok]
+    if failed:
+        print(f"❌ Regressiecontrole mislukt op: {', '.join(failed)}")
+        sys.exit(1)
+    print(f"✅ Regressiecontrole geslaagd ({len(checks)}/{len(checks)} randvoorwaarden oké)")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Treinen WASM Builder")
     parser.add_argument("--ci", action="store_true", help="CI modus")
@@ -419,6 +448,7 @@ def main():
     args = parser.parse_args()
 
     verify_js_syntax()
+    verify_regression_guards()
 
     wasm_bytes = generate_treinen_wasm()
     wasm_path = os.path.join(os.path.dirname(__file__), "treinen.wasm")

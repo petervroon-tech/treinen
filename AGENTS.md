@@ -71,6 +71,13 @@ Deze richtlijnen gelden voor alle huidige en toekomstige aanpassingen en applica
 - **Alleen live app-URL delen:**
   - Deel en open voor de gebruiker altijd de directe live UI-link van GitHub Pages, zodat direct de buitenkant van de app verschijnt.
 
+## 8. Automatische Regressie- & Kwaliteitscontrole
+- **Elke build controleert automatisch alle randvoorwaarden (`build.py`):**
+  - `verify_js_syntax()` en `verify_regression_guards()` draaien bij elke build en in GitHub Actions vóórdat er iets live gaat.
+  - Treinposities, eerstvolgend/vorig station en trajectnamen moeten altijd fysiek kloppen met de actuele GPS-positie van de trein (nooit blind een verouderd tussenstation tonen dat tientallen kilometers verderop ligt).
+  - Telefoon-GPS snelheden mogen nooit kunstmatig worden afgekapt onder de echte baansnelheid (ook niet op HSL/ICNG boven 160 km/u).
+
+
 
 
 
