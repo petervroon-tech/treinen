@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>treinen - Lijnoverzicht Enschede tot Eindpunt &amp; Echte Satellietbeelden</title>
-  <meta name="description" content="Overzichtelijk live spoorlijnoverzicht van alle maatschappijen en internationale treinen met actuele snelheden en echte satellietbeelden.">
+  <meta name="description"
+    content="Overzichtelijk live spoorlijnoverzicht van alle maatschappijen en internationale treinen met actuele snelheden en echte satellietbeelden.">
   <meta name="theme-color" content="#003082">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,10 +20,12 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <link rel="stylesheet" href="./style.css?v=2.9.50_8fe89d6">
-  <link rel="manifest" href="./manifest.json?v=2.9.50_8fe89d6">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23003082'/><circle cx='50' cy='50' r='36' fill='%23ffc917'/><polygon points='40,25 75,50 40,75' fill='%23003082'/></svg>">
+  <link rel="stylesheet" href="./style.css?v=2.9.51_3ac4176">
+  <link rel="manifest" href="./manifest.json?v=2.9.51_3ac4176">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23003082'/><circle cx='50' cy='50' r='36' fill='%23ffc917'/><polygon points='40,25 75,50 40,75' fill='%23003082'/></svg>">
 </head>
+
 <body>
 
   <!-- Automatische Versie Update Banner -->
@@ -29,7 +34,8 @@
       <div class="update-info">
         <span class="update-icon" aria-hidden="true">🔔</span>
         <span id="updateBannerText">
-          <strong>Nieuwe versie beschikbaar!</strong> Versie <code id="bannerVersionNum">v2.6.0</code> is zojuist gepubliceerd.
+          <strong>Nieuwe versie beschikbaar!</strong> Versie <code id="bannerVersionNum">v2.6.0</code> is zojuist
+          gepubliceerd.
         </span>
       </div>
       <div class="update-actions">
@@ -44,13 +50,14 @@
 
     <!-- VASTE LINKER SIDEBAR MET TABS (Permanent zichtbaar op elk apparaat) -->
     <aside id="appSidebarLeft" class="app-sidebar-tabs" aria-label="Vast navigatiemenu aan de linkerkant">
-      
+
       <!-- 1. Brand Logo & Versie bovenaan sidebar -->
       <div class="sidebar-brand-header">
         <div class="brand-box">
           <div class="ns-badge">PRO-RAIL</div>
           <h1 class="brand-heading">&lt;treinen&gt;</h1>
-          <button id="appVersionBadge" class="app-version-badge" type="button" title="Gele versieknop - Tik om direct cache te wissen en pagina te verversen">
+          <button id="appVersionBadge" class="app-version-badge" type="button"
+            title="Gele versieknop - Tik om direct cache te wissen en pagina te verversen">
             <span id="versionBadgeText">v2.6.0</span>
             <span class="badge-refresh-icon">🔄</span>
           </button>
@@ -61,23 +68,28 @@
       <div class="sidebar-traject-section">
         <div class="sidebar-traject-header">
           <span class="sidebar-label-tag">SPOORTRAJECT</span>
-          <button id="btnHeaderApplyRoute" class="sidebar-mini-apply-btn" type="button" title="Toon treinen op het gekozen traject">
+          <button id="btnHeaderApplyRoute" class="sidebar-mini-apply-btn" type="button"
+            title="Toon treinen op het gekozen traject">
             <span class="btn-icon">🔍</span>
             <span>Toon</span>
           </button>
         </div>
         <div class="traject-dropdown-container">
-          <select id="trajectSelect" class="traject-select-dropdown" aria-label="Kies een specifiek spoortraject of heel Nederland">
+          <select id="trajectSelect" class="traject-select-dropdown"
+            aria-label="Kies een specifiek spoortraject of heel Nederland">
             <option value="all">🌐 Heel Nederland — Alle treinen van alle maatschappijen</option>
             <optgroup label="🎯 Eigen Traject (Kies Start &amp; Aankomst)">
-              <option value="custom-route">🎯 Kies Eigen Traject (Van ➔ Naar, bv. Buitenpost ➔ Leeuwarden of Breukelen ➔ Utrecht)...</option>
+              <option value="custom-route">🎯 Kies Eigen Traject (Van ➔ Naar, bv. Buitenpost ➔ Leeuwarden of Breukelen ➔
+                Utrecht)...</option>
             </optgroup>
             <optgroup label="🚆 NS Reizigers Hoofdlijnen">
               <option value="amersfoort-breda">⚡ NS &bull; Amersfoort Schothorst ➔ Schiphol ➔ Breda (HSL-Zuid)</option>
               <option value="breda-amersfoort">⚡ NS &bull; Breda ➔ Schiphol ➔ Amersfoort Schothorst (HSL-Zuid)</option>
               <option value="enschede-denhaag" selected>NS &bull; Enschede ➔ Amersfoort ➔ Utrecht ➔ Den Haag C</option>
-              <option value="utrecht-maastricht">NS &bull; Utrecht C ➔ 's-Hertogenbosch ➔ Eindhoven ➔ Maastricht</option>
-              <option value="eindhoven-maastricht">NS &bull; Eindhoven C ➔ Weert ➔ Roermond ➔ Sittard ➔ Maastricht (Rustig)</option>
+              <option value="utrecht-maastricht">NS &bull; Utrecht C ➔ 's-Hertogenbosch ➔ Eindhoven ➔ Maastricht
+              </option>
+              <option value="eindhoven-maastricht">NS &bull; Eindhoven C ➔ Weert ➔ Roermond ➔ Sittard ➔ Maastricht
+                (Rustig)</option>
               <option value="amsterdam-maastricht">NS &bull; Amsterdam C ➔ Utrecht ➔ Eindhoven ➔ Maastricht</option>
               <option value="rotterdam-amsterdam">NS &bull; Rotterdam C ➔ Schiphol ➔ Amsterdam C</option>
               <option value="groningen-utrecht">NS &bull; Groningen / Leeuwarden ➔ Zwolle ➔ Utrecht C</option>
@@ -110,7 +122,8 @@
           <span>WEERGAVES</span>
         </div>
 
-        <button id="btnTabMap" class="sidebar-tab-btn" data-view="map" type="button" title="Toon alleen de satellietkaart">
+        <button id="btnTabMap" class="sidebar-tab-btn" data-view="map" type="button"
+          title="Toon alleen de satellietkaart">
           <span class="tab-icon">🛰️</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Satellietkaart</span>
@@ -119,7 +132,8 @@
           <span class="tab-pill">Kaart</span>
         </button>
 
-        <button id="btnTabList" class="sidebar-tab-btn active" data-view="list" type="button" title="Toon treinenlijst op station">
+        <button id="btnTabList" class="sidebar-tab-btn active" data-view="list" type="button"
+          title="Toon treinenlijst op station">
           <span class="tab-icon">📋</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Treinenlijst</span>
@@ -134,7 +148,18 @@
           <span>MIJN REIS &amp; TELEMETRIE</span>
         </div>
 
-        <button id="btnRouteAmersfoortBreda" class="sidebar-tab-btn tab-highlight-hsl" type="button" title="Specifieke route: Amersfoort Schothorst ➔ Schiphol ➔ Breda v.v. (HSL-Zuid)">
+        <button id="btnFindMyTrain" class="sidebar-tab-btn tab-highlight" type="button"
+          title="Ik zit in de trein: vind exact mijn trein via live GPS">
+          <span class="tab-icon pulse">🚆</span>
+          <div class="tab-text-box">
+            <span class="tab-primary-text">In de Trein</span>
+            <span class="tab-secondary-text">GPS cockpit &amp; km/u</span>
+          </div>
+          <span class="tab-pill tab-pill-gps">Live GPS</span>
+        </button>
+
+        <button id="btnRouteAmersfoortBreda" class="sidebar-tab-btn tab-highlight-hsl" type="button"
+          title="Specifieke route: Amersfoort Schothorst ➔ Schiphol ➔ Breda v.v. (HSL-Zuid)">
           <span class="tab-icon pulse">⚡</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Amersfoort ➔ Breda</span>
@@ -143,7 +168,8 @@
           <span class="tab-pill tab-pill-hsl">⚡ HSL</span>
         </button>
 
-        <button id="btnToggleRoutePlanner" class="sidebar-tab-btn" type="button" title="Kies specifiek vertrek- en tot-station (Van ➔ Tot)">
+        <button id="btnToggleRoutePlanner" class="sidebar-tab-btn" type="button"
+          title="Kies specifiek vertrek- en tot-station (Van ➔ Tot)">
           <span class="tab-icon">🎯</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Traject Kiezen</span>
@@ -152,7 +178,8 @@
           <span class="tab-pill">Planner</span>
         </button>
 
-        <button id="btnHeaderForceRefresh" class="sidebar-tab-btn" type="button" title="Ververs direct alle live treingegevens en GPS posities">
+        <button id="btnHeaderForceRefresh" class="sidebar-tab-btn" type="button"
+          title="Ververs direct alle live treingegevens en GPS posities">
           <span class="tab-icon">🔄</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Live Verversen</span>
@@ -167,7 +194,8 @@
           <span>RADAR &amp; LIVE MEDIA</span>
         </div>
 
-        <button id="btnHeaderRailcams" class="sidebar-tab-btn" type="button" title="Live Spoorwebcams: Bekijk live videobeelden langs het spoor">
+        <button id="btnHeaderRailcams" class="sidebar-tab-btn" type="button"
+          title="Live Spoorwebcams: Bekijk live videobeelden langs het spoor">
           <span class="tab-icon">📹</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">24/7 Live Railcams</span>
@@ -176,7 +204,8 @@
           <span class="tab-pill tab-pill-red">HD Video</span>
         </button>
 
-        <button id="btnHeaderClearRoute" class="sidebar-tab-btn" type="button" title="Bekijk alle treinen in heel Nederland">
+        <button id="btnHeaderClearRoute" class="sidebar-tab-btn" type="button"
+          title="Bekijk alle treinen in heel Nederland">
           <span class="tab-icon">🌐</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Heel Nederland</span>
@@ -190,7 +219,8 @@
           <span>ONDERSTEUNING &amp; AUDIO</span>
         </div>
 
-        <button id="btnPlayChime" class="sidebar-tab-btn" type="button" title="Speel de authentieke 3-tonige NS stationsgong af">
+        <button id="btnPlayChime" class="sidebar-tab-btn" type="button"
+          title="Speel de authentieke 3-tonige NS stationsgong af">
           <span class="tab-icon">🔔</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Stationsgong</span>
@@ -199,7 +229,8 @@
           <span class="tab-pill">Audio</span>
         </button>
 
-        <button id="btnOpenHelp" class="sidebar-tab-btn" type="button" title="Bekijk de complete handleiding en actuele mogelijkheden">
+        <button id="btnOpenHelp" class="sidebar-tab-btn" type="button"
+          title="Bekijk de complete handleiding en actuele mogelijkheden">
           <span class="tab-icon">💡</span>
           <div class="tab-text-box">
             <span class="tab-primary-text">Handleiding</span>
@@ -244,284 +275,313 @@
     <!-- HOOFDINHOUD (Permanent rechts van de vaste linker sidebar) -->
     <div class="app-main-viewport">
 
-  <!-- PRIMAIRE TRAJECTPLANNER (Kies Vertrek- en Aankomststation: Van ➔ Tot) -->
-  <aside id="routePlannerBar" class="route-planner-bar">
-    <div class="route-planner-content">
-      <div class="rp-header-title">
-        <span class="rp-badge">🎯 TRAJECT KIEZEN</span>
-        <span class="rp-title-text">Kies vertrek- en aankomststation (397 stations):</span>
-      </div>
-
-      <div class="rp-selectors-row">
-        <div class="rp-field-col">
-          <label for="routeFromInput" class="rp-label">📍 Van:</label>
-          <div class="rp-combo-wrap">
-            <input id="routeFromInput" type="text" class="rp-input" placeholder="Typ vertrekstation..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ vertrekstation">
-            <button id="btnClearFromInput" class="rp-input-clear" type="button" aria-label="Wis vertrekstation" title="Wis">✕</button>
-            <div id="routeFromSuggest" class="rp-suggest-list" style="display: none;" role="listbox"></div>
+      <!-- PRIMAIRE TRAJECTPLANNER (Kies Vertrek- en Aankomststation: Van ➔ Tot) -->
+      <aside id="routePlannerBar" class="route-planner-bar">
+        <div class="route-planner-content">
+          <div class="rp-header-title">
+            <span class="rp-badge">🎯 TRAJECT KIEZEN</span>
+            <span class="rp-title-text">Kies vertrek- en aankomststation (397 stations):</span>
           </div>
-          <select id="routeFromSelect" class="rp-select" style="display: none;" aria-hidden="true">
-            <option value="">Laden van 397 stations...</option>
-          </select>
-        </div>
 
-        <button id="btnSwapRoute" class="rp-swap-btn" type="button" title="Draai reisrichting om">
-          ⇄
-        </button>
+          <div class="rp-selectors-row">
+            <div class="rp-field-col">
+              <label for="routeFromInput" class="rp-label">📍 Van:</label>
+              <div class="rp-combo-wrap">
+                <input id="routeFromInput" type="text" class="rp-input" placeholder="Typ vertrekstation..."
+                  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                  aria-label="Typ vertrekstation">
+                <button id="btnClearFromInput" class="rp-input-clear" type="button" aria-label="Wis vertrekstation"
+                  title="Wis">✕</button>
+                <div id="routeFromSuggest" class="rp-suggest-list" style="display: none;" role="listbox"></div>
+              </div>
+              <select id="routeFromSelect" class="rp-select" style="display: none;" aria-hidden="true">
+                <option value="">Laden van 397 stations...</option>
+              </select>
+            </div>
 
-        <div class="rp-field-col">
-          <label for="routeToInput" class="rp-label">🏁 Tot:</label>
-          <div class="rp-combo-wrap">
-            <input id="routeToInput" type="text" class="rp-input" placeholder="Typ bestemming..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ bestemming">
-            <button id="btnClearToInput" class="rp-input-clear" type="button" aria-label="Wis bestemming" title="Wis">✕</button>
-            <div id="routeToSuggest" class="rp-suggest-list" style="display: none;" role="listbox"></div>
-          </div>
-          <select id="routeToSelect" class="rp-select" style="display: none;" aria-hidden="true">
-            <option value="">Laden van 397 stations...</option>
-          </select>
-        </div>
+            <button id="btnSwapRoute" class="rp-swap-btn" type="button" title="Draai reisrichting om">
+              ⇄
+            </button>
 
-        <div class="rp-actions-col">
-          <button id="btnApplyRoute" class="btn btn-primary rp-btn-apply" type="button" title="Toon alleen treinen op dit traject">
-            🔍 Toon Treinen
-          </button>
-          <button id="btnMinimizePlanner" class="btn btn-secondary rp-btn-min" type="button" title="Sluit paneel">
-            ✕ Sluiten
-          </button>
-        </div>
-      </div>
+            <div class="rp-field-col">
+              <label for="routeToInput" class="rp-label">🏁 Tot:</label>
+              <div class="rp-combo-wrap">
+                <input id="routeToInput" type="text" class="rp-input" placeholder="Typ bestemming..." autocomplete="off"
+                  autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typ bestemming">
+                <button id="btnClearToInput" class="rp-input-clear" type="button" aria-label="Wis bestemming"
+                  title="Wis">✕</button>
+                <div id="routeToSuggest" class="rp-suggest-list" style="display: none;" role="listbox"></div>
+              </div>
+              <select id="routeToSelect" class="rp-select" style="display: none;" aria-hidden="true">
+                <option value="">Laden van 397 stations...</option>
+              </select>
+            </div>
 
-      <div class="rp-quick-chips">
-        <span class="rp-chips-label">Voorbeelden:</span>
-        <button type="button" class="rp-chip-btn rp-chip-hsl" data-from="AMFS" data-to="BD">⚡ Amersfoort Schothorst ➔ Breda (HSL)</button>
-        <button type="button" class="rp-chip-btn rp-chip-hsl" data-from="BD" data-to="AMFS">⚡ Breda ➔ Amersfoort Schothorst (HSL)</button>
-        <button type="button" class="rp-chip-btn" data-from="BP" data-to="LW">Buitenpost ➔ Leeuwarden</button>
-        <button type="button" class="rp-chip-btn" data-from="BKL" data-to="UT">Breukelen ➔ Utrecht C</button>
-        <button type="button" class="rp-chip-btn" data-from="UT" data-to="MT">Utrecht C ➔ Maastricht</button>
-        <button type="button" class="rp-chip-btn" data-from="EHV" data-to="MT">Eindhoven C ➔ Maastricht</button>
-        <button type="button" class="rp-chip-btn" data-from="ASD" data-to="UT">Amsterdam C ➔ Utrecht C</button>
-      </div>
-    </div>
-    <div id="rpRouteSummary" class="rp-route-summary" style="display: none;"></div>
-  </aside>
-
-  <!-- Verborgen compatibiliteitsknoppen voor mobiele weergave & dock -->
-  <nav class="mobile-view-bar" role="tablist" aria-label="Weergave schakelaar" style="display: none;" aria-hidden="true">
-    <button id="btnMobileList" class="mobile-view-btn active" data-view="list" type="button">
-      <span>📋 Lijn &amp; Status</span>
-    </button>
-    <button id="btnMobileMap" class="mobile-view-btn" data-view="map" type="button">
-      <span>🛰️ Satellietkaart</span>
-    </button>
-  </nav>
-
-  <!-- Hoofdvenster: Standaard alleen Lijn (Satellietkaart beneden ingeklapt voor maximale rust) -->
-  <div id="mainLayout" class="main-layout view-list">
-
-    <!-- LINKERPANEEL: Het Overzichtelijke Lijnoverzicht (Minimaliseerbaar) -->
-    <section class="corridor-panel" aria-label="Lijnoverzicht">
-
-      <!-- IN DE TREIN: Directe 1-Tap Cockpit & Snelle Toegang -->
-      <div id="inTrainQuickBanner" class="in-train-quick-banner" role="banner">
-        <div class="in-train-banner-content">
-          <div class="in-train-banner-icon">🚆</div>
-          <div class="in-train-banner-text">
-            <strong id="inTrainBannerTitle">Zit u in de trein?</strong>
-            <span id="inTrainBannerSub">Tik voor snelheid, volgend station &amp; vertraging</span>
-          </div>
-        </div>
-        <button id="btnBannerDetectTrain" class="in-train-banner-btn" type="button" title="Vind direct mijn trein en toon alle reisinformatie">
-          <span class="btn-beacon-live"></span>
-          <span id="inTrainBannerBtnText">⚡ Toon Mijn Trein</span>
-        </button>
-      </div>
-
-      <div class="corridor-header">
-        <div class="corridor-title-row">
-          <div class="corridor-title-col">
-            <h2 id="corridorTitle" class="corridor-title">Lijn: Enschede ➔ Den Haag Centraal</h2>
-            <div class="corridor-info-sub">
-              <span id="corridorRouteMeta">Lengte: 185 km &bull; NS</span> &bull; 
-              <span id="corridorLiveCount">Laden...</span> &bull;
-              <span class="version-tag-sub">v2.6.0</span>
+            <div class="rp-actions-col">
+              <button id="btnApplyRoute" class="btn btn-primary rp-btn-apply" type="button"
+                title="Toon alleen treinen op dit traject">
+                🔍 Toon Treinen
+              </button>
+              <button id="btnMinimizePlanner" class="btn btn-secondary rp-btn-min" type="button" title="Sluit paneel">
+                ✕ Sluiten
+              </button>
             </div>
           </div>
-          <div class="corridor-header-actions">
-            <span id="corridorPunctualityBadge" class="status-badge green">🟢 91%</span>
-            <button id="btnToggleCorridorPanel" class="btn-minimize-panel" type="button" title="Minimaliseer lijnoverzicht voor volledig satellietbeeld">
-              ◀ Minimaliseer
+
+          <div class="rp-quick-chips">
+            <span class="rp-chips-label">Voorbeelden:</span>
+            <button type="button" class="rp-chip-btn rp-chip-hsl" data-from="AMFS" data-to="BD">⚡ Amersfoort Schothorst
+              ➔ Breda (HSL)</button>
+            <button type="button" class="rp-chip-btn rp-chip-hsl" data-from="BD" data-to="AMFS">⚡ Breda ➔ Amersfoort
+              Schothorst (HSL)</button>
+            <button type="button" class="rp-chip-btn" data-from="BP" data-to="LW">Buitenpost ➔ Leeuwarden</button>
+            <button type="button" class="rp-chip-btn" data-from="BKL" data-to="UT">Breukelen ➔ Utrecht C</button>
+            <button type="button" class="rp-chip-btn" data-from="UT" data-to="MT">Utrecht C ➔ Maastricht</button>
+            <button type="button" class="rp-chip-btn" data-from="EHV" data-to="MT">Eindhoven C ➔ Maastricht</button>
+            <button type="button" class="rp-chip-btn" data-from="ASD" data-to="UT">Amsterdam C ➔ Utrecht C</button>
+          </div>
+        </div>
+        <div id="rpRouteSummary" class="rp-route-summary" style="display: none;"></div>
+      </aside>
+
+      <!-- Verborgen compatibiliteitsknoppen voor mobiele weergave & dock -->
+      <nav class="mobile-view-bar" role="tablist" aria-label="Weergave schakelaar" style="display: none;"
+        aria-hidden="true">
+        <button id="btnMobileList" class="mobile-view-btn active" data-view="list" type="button">
+          <span>📋 Lijn &amp; Status</span>
+        </button>
+        <button id="btnMobileMap" class="mobile-view-btn" data-view="map" type="button">
+          <span>🛰️ Satellietkaart</span>
+        </button>
+      </nav>
+
+      <!-- Hoofdvenster: Standaard alleen Lijn (Satellietkaart beneden ingeklapt voor maximale rust) -->
+      <div id="mainLayout" class="main-layout view-list">
+
+        <!-- LINKERPANEEL: Het Overzichtelijke Lijnoverzicht (Minimaliseerbaar) -->
+        <section class="corridor-panel" aria-label="Lijnoverzicht">
+
+          <!-- IN DE TREIN: Directe 1-Tap Cockpit & Snelle Toegang -->
+          <div id="inTrainQuickBanner" class="in-train-quick-banner" role="banner">
+            <div class="in-train-banner-content">
+              <div class="in-train-banner-icon">🚆</div>
+              <div class="in-train-banner-text">
+                <strong id="inTrainBannerTitle">Zit u in de trein?</strong>
+                <span id="inTrainBannerSub">Tik voor snelheid, volgend station &amp; vertraging</span>
+              </div>
+            </div>
+            <button id="btnBannerDetectTrain" class="in-train-banner-btn" type="button"
+              title="Vind direct mijn trein en toon alle reisinformatie">
+              <span class="btn-beacon-live"></span>
+              <span id="inTrainBannerBtnText">⚡ Toon Mijn Trein</span>
             </button>
           </div>
-        </div>
-      </div>
 
-      <!-- APARTE STATUS KNOPPEN: Op tijd, Vertraagd, Pech & Lijnoverzicht (Alle Maatschappijen in 1 Overzicht) -->
-      <div class="status-filter-bar" role="toolbar" aria-label="Statusoverzicht alle maatschappijen">
-        <button id="btnFilterAll" class="status-filter-btn active" data-filter="all" type="button" title="Toon het rustige station-voor-station lijnoverzicht">
-          <span class="status-indicator-dot all">●</span>
-          <span class="status-btn-text">Lijn</span>
-          <span id="badgeCountAll" class="status-pill-badge">0</span>
-        </button>
-        <button id="btnFilterOntime" class="status-filter-btn btn-ontime" data-filter="ontime" type="button" title="Toon alle treinen die op tijd rijden van alle maatschappijen">
-          <span class="status-indicator-dot ontime">●</span>
-          <span class="status-btn-text">Op tijd</span>
-          <span id="badgeCountOntime" class="status-pill-badge">0</span>
-        </button>
-        <button id="btnFilterDelayed" class="status-filter-btn btn-delayed" data-filter="delayed" type="button" title="Toon alle vertraagde treinen van alle maatschappijen in 1 overzicht">
-          <span class="status-indicator-dot delayed">●</span>
-          <span class="status-btn-text">Vertraagd</span>
-          <span id="badgeCountDelayed" class="status-pill-badge">0</span>
-        </button>
-        <button id="btnFilterPech" class="status-filter-btn btn-pech" data-filter="pech" type="button" title="Toon alle treinen met pech, storing of stilstand van alle maatschappijen">
-          <span class="status-indicator-dot pech">●</span>
-          <span class="status-btn-text">Pech</span>
-          <span id="badgeCountPech" class="status-pill-badge">0</span>
-        </button>
-      </div>
-      <!-- De Schematische Lijnstrip (Station naar Station met rijdende treinen) -->
-      <div class="line-diagram-container">
-        <div id="lineDiagram" class="line-diagram">
-          <!-- Dynamisch gegenereerd vanuit actuele GPS data -->
-        </div>
-      </div>
-
-      <!-- Trein Inspectie Kaart (indien aangeklikt) -->
-      <div id="inspectorBox" class="inspector-box" style="display: none;">
-        <div class="inspector-head">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span id="inspOpBadge" class="op-badge op-ns">NS</span>
-            <strong id="inspTitle">Trein #1762</strong>
+          <div class="corridor-header">
+            <div class="corridor-title-row">
+              <div class="corridor-title-col">
+                <h2 id="corridorTitle" class="corridor-title">Lijn: Enschede ➔ Den Haag Centraal</h2>
+                <div class="corridor-info-sub">
+                  <span id="corridorRouteMeta">Lengte: 185 km &bull; NS</span> &bull;
+                  <span id="corridorLiveCount">Laden...</span> &bull;
+                  <span class="version-tag-sub">v2.6.0</span>
+                </div>
+              </div>
+              <div class="corridor-header-actions">
+                <span id="corridorPunctualityBadge" class="status-badge green">🟢 91%</span>
+                <button id="btnToggleCorridorPanel" class="btn-minimize-panel" type="button"
+                  title="Minimaliseer lijnoverzicht voor volledig satellietbeeld">
+                  ◀ Minimaliseer
+                </button>
+              </div>
+            </div>
           </div>
-          <button class="btn-close-sm" onclick="document.getElementById('inspectorBox').style.display='none'">✕</button>
-        </div>
-        <div class="inspector-content">
-          <div><label>Eindbestemming:</label> <strong id="inspDestination" style="color: var(--ns-yellow); font-weight: 800;">➔ Leeuwarden</strong></div>
-          <div><label>Vervoerder:</label> <strong id="inspOperator">NS Reizigers</strong></div>
-          <div><label>Actuele Snelheid:</label> <strong id="inspSpeed">132 km/u</strong></div>
-          <div><label>Trein / Materieel:</label> <strong id="inspMat">VIRM-IV</strong></div>
-          <div><label>Punctualiteit:</label> <span id="inspPunc" class="status-pill green">Op tijd</span></div>
-          <div><label>Status Baanvak:</label> <span id="inspStatus">Rijdend op schema</span></div>
-          <div><label>Laatste GPS:</label> <span id="inspGps">Zojuist</span></div>
-        </div>
-        <div class="inspector-actions" style="margin-top: 10px; display: flex; gap: 8px;">
-          <button id="btnInspFollowLive" class="btn-insp-follow" type="button" title="Volg deze trein live in realtime op de satellietkaart">
-            <span>🎯</span> <span id="btnInspFollowText">Volg Live op Satelliet</span>
-          </button>
-        </div>
-      </div>
-    </section>
 
-    <!-- DRAGGABLE SPLITTER: Schaalbaar paneel voor Laptops & Desktops -->
-    <div id="layoutResizer" class="layout-resizer" role="separator" aria-orientation="vertical" tabindex="0" title="Sleep om paneelbreedte aan te passen of dubbelklik om te herstellen">
-      <div class="layout-resizer-handle"></div>
-    </div>
-
-    <!-- RECHTERPANEEL: De Echte Satellietkaart van Nederland (Schoon & Minimaliseerbaar) -->
-    <section class="map-panel" aria-label="Satellietkaart">
-      <!-- Schone, compacte kaartbalk (Dropdown menu's i.p.v. 6 brede knoppen) -->
-      <div class="map-floating-bar">
-        <div class="map-dropdown-controls">
-          <!-- Knop om Lijnoverzicht weer te openen als het geminimaliseerd is -->
-          <button id="btnFloatingExpandPanel" class="floating-expand-btn" type="button" title="Open lijnoverzicht &amp; stations" style="display: none;">
-            <span>📋 Lijnoverzicht</span>
-          </button>
-          <!-- Kaartlaag Dropdown -->
-          <select id="mapLayerSelect" class="map-header-dropdown" aria-label="Kies kaartweergave">
-            <option value="esri" selected>🛰️ Satelliet (Esri)</option>
-            <option value="pdok">🇳🇱 Luchtfoto (PDOK)</option>
-            <option value="dark">🌙 Nacht Radar</option>
-          </select>
-
-          <!-- Label Weergave Dropdown (Anti-Chaos) -->
-          <select id="labelDensitySelect" class="map-header-dropdown" aria-label="Kies labelweergave">
-            <option value="minimal" selected>🤫 Alleen Iconen (Rustig)</option>
-            <option value="smart">🏷️ Labels: Slim</option>
-            <option value="compact">🏷️ Labels: Compact</option>
-            <option value="full">🏷️ Labels: Alles</option>
-          </select>
-
-          <!-- Bewegingsfilter (Rijdend / Stilstaand) -->
-          <select id="motionFilterSelect" class="map-header-dropdown" aria-label="Filter op beweging">
-            <option value="all" selected>⚡ Alle treinen</option>
-            <option value="moving">🚄 Alleen rijdend</option>
-            <option value="standing">🅿️ Alleen stilstaand</option>
-          </select>
-
-          <!-- Snelle Live Railcams Knop op Kaart -->
-          <button id="btnMapRailcamsToggle" class="btn btn-secondary btn-sm" type="button" title="Toon of open live railcams langs het spoor" style="border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">
-            📹 Cams
-          </button>
-        </div>
-
-        <div class="map-search-box">
-          <input type="text" id="trainSearchInput" placeholder="🔍 Trein..." autocomplete="off">
-        </div>
-      </div>
-
-      <!-- Het Leaflet Kaartvenster -->
-      <div id="map"></div>
-
-      <!-- Zwevende Live Volg Status Pill op de satellietkaart -->
-      <div id="liveFollowBadge" class="live-follow-badge" style="display: none;">
-        <span class="live-follow-pulse"></span>
-        <span id="liveFollowText">🛰️ Volgt live: DB Cargo #41738 (92 km/u)</span>
-        <button id="btnStopLiveFollow" class="btn-stop-follow" type="button" title="Stop live volgen">✕ Stop</button>
-      </div>
-
-      <!-- LIVE TREIN GPS & SNELHEIDSMETER HUD (Zwevende cockpit op de satellietkaart) -->
-      <div id="liveTrainHUD" class="live-train-hud" style="display: none;" role="region" aria-label="Live Trein Snelheidsmeter">
-        <div class="hud-left">
-          <div class="hud-train-identity">
-            <span id="hudOpBadge" class="op-badge op-ns">[NS]</span>
-            <strong id="hudTrainTitle">Trein #--</strong>
-            <span id="hudLiveDot" class="hud-live-dot">● LIVE GPS</span>
+          <!-- APARTE STATUS KNOPPEN: Op tijd, Vertraagd, Pech & Lijnoverzicht (Alle Maatschappijen in 1 Overzicht) -->
+          <div class="status-filter-bar" role="toolbar" aria-label="Statusoverzicht alle maatschappijen">
+            <button id="btnFilterAll" class="status-filter-btn active" data-filter="all" type="button"
+              title="Toon het rustige station-voor-station lijnoverzicht">
+              <span class="status-indicator-dot all">●</span>
+              <span class="status-btn-text">Lijn</span>
+              <span id="badgeCountAll" class="status-pill-badge">0</span>
+            </button>
+            <button id="btnFilterOntime" class="status-filter-btn btn-ontime" data-filter="ontime" type="button"
+              title="Toon alle treinen die op tijd rijden van alle maatschappijen">
+              <span class="status-indicator-dot ontime">●</span>
+              <span class="status-btn-text">Op tijd</span>
+              <span id="badgeCountOntime" class="status-pill-badge">0</span>
+            </button>
+            <button id="btnFilterDelayed" class="status-filter-btn btn-delayed" data-filter="delayed" type="button"
+              title="Toon alle vertraagde treinen van alle maatschappijen in 1 overzicht">
+              <span class="status-indicator-dot delayed">●</span>
+              <span class="status-btn-text">Vertraagd</span>
+              <span id="badgeCountDelayed" class="status-pill-badge">0</span>
+            </button>
+            <button id="btnFilterPech" class="status-filter-btn btn-pech" data-filter="pech" type="button"
+              title="Toon alle treinen met pech, storing of stilstand van alle maatschappijen">
+              <span class="status-indicator-dot pech">●</span>
+              <span class="status-btn-text">Pech</span>
+              <span id="badgeCountPech" class="status-pill-badge">0</span>
+            </button>
           </div>
-          <div class="hud-route-text" id="hudNextStationText">Zoeken naar trein...</div>
-        </div>
-
-        <div class="hud-center-speed">
-          <div class="hud-speed-gauge">
-            <span class="hud-speed-val" id="hudSpeedVal">0</span>
-            <span class="hud-speed-unit">km/u</span>
+          <!-- De Schematische Lijnstrip (Station naar Station met rijdende treinen) -->
+          <div class="line-diagram-container">
+            <div id="lineDiagram" class="line-diagram">
+              <!-- Dynamisch gegenereerd vanuit actuele GPS data -->
+            </div>
           </div>
-          <span class="hud-speed-status-badge spd-cruise" id="hudSpeedBadge">⚡ Snelheid</span>
-          <span class="speed-source-line" id="hudSpeedSource">⏳ Wacht op meting</span>
+
+          <!-- Trein Inspectie Kaart (indien aangeklikt) -->
+          <div id="inspectorBox" class="inspector-box" style="display: none;">
+            <div class="inspector-head">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span id="inspOpBadge" class="op-badge op-ns">NS</span>
+                <strong id="inspTitle">Trein #1762</strong>
+              </div>
+              <button class="btn-close-sm"
+                onclick="document.getElementById('inspectorBox').style.display='none'">✕</button>
+            </div>
+            <div class="inspector-content">
+              <div><label>Eindbestemming:</label> <strong id="inspDestination"
+                  style="color: var(--ns-yellow); font-weight: 800;">➔ Leeuwarden</strong></div>
+              <div><label>Vervoerder:</label> <strong id="inspOperator">NS Reizigers</strong></div>
+              <div><label>Actuele Snelheid:</label> <strong id="inspSpeed">132 km/u</strong></div>
+              <div><label>Trein / Materieel:</label> <strong id="inspMat">VIRM-IV</strong></div>
+              <div><label>Punctualiteit:</label> <span id="inspPunc" class="status-pill green">Op tijd</span></div>
+              <div><label>Status Baanvak:</label> <span id="inspStatus">Rijdend op schema</span></div>
+              <div><label>Laatste GPS:</label> <span id="inspGps">Zojuist</span></div>
+            </div>
+            <div class="inspector-actions" style="margin-top: 10px; display: flex; gap: 8px;">
+              <button id="btnInspFollowLive" class="btn-insp-follow" type="button"
+                title="Volg deze trein live in realtime op de satellietkaart">
+                <span>🎯</span> <span id="btnInspFollowText">Volg Live op Satelliet</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DRAGGABLE SPLITTER: Schaalbaar paneel voor Laptops & Desktops -->
+        <div id="layoutResizer" class="layout-resizer" role="separator" aria-orientation="vertical" tabindex="0"
+          title="Sleep om paneelbreedte aan te passen of dubbelklik om te herstellen">
+          <div class="layout-resizer-handle"></div>
         </div>
 
-        <div class="hud-right-actions">
-          <button id="btnHudSwitchDir" onclick="window.switchMyTrainDirection()" class="hud-action-btn" type="button" title="Wissel naar tegentrein in de andere richting">
-            🔄 Wissel
-          </button>
-          <button id="btnHudFollowToggle" class="hud-action-btn active" type="button" title="Blijf de trein automatisch volgen op de kaart">
-            <span id="hudFollowIcon">📍</span> Volg
-          </button>
-          <button id="btnHudOpenDetails" class="hud-action-btn" type="button" title="Open uitgebreid treindashboard">
-            📋 Details
-          </button>
-          <button id="btnHudClose" class="hud-action-btn hud-close-btn" type="button" title="Stop live meereizen">
-            ✕
-          </button>
-        </div>
+        <!-- RECHTERPANEEL: De Echte Satellietkaart van Nederland (Schoon & Minimaliseerbaar) -->
+        <section class="map-panel" aria-label="Satellietkaart">
+          <!-- Schone, compacte kaartbalk (Dropdown menu's i.p.v. 6 brede knoppen) -->
+          <div class="map-floating-bar">
+            <div class="map-dropdown-controls">
+              <!-- Knop om Lijnoverzicht weer te openen als het geminimaliseerd is -->
+              <button id="btnFloatingExpandPanel" class="floating-expand-btn" type="button"
+                title="Open lijnoverzicht &amp; stations" style="display: none;">
+                <span>📋 Lijnoverzicht</span>
+              </button>
+              <!-- Kaartlaag Dropdown -->
+              <select id="mapLayerSelect" class="map-header-dropdown" aria-label="Kies kaartweergave">
+                <option value="esri" selected>🛰️ Satelliet (Esri)</option>
+                <option value="pdok">🇳🇱 Luchtfoto (PDOK)</option>
+                <option value="dark">🌙 Nacht Radar</option>
+              </select>
+
+              <!-- Label Weergave Dropdown (Anti-Chaos) -->
+              <select id="labelDensitySelect" class="map-header-dropdown" aria-label="Kies labelweergave">
+                <option value="minimal" selected>🤫 Alleen Iconen (Rustig)</option>
+                <option value="smart">🏷️ Labels: Slim</option>
+                <option value="compact">🏷️ Labels: Compact</option>
+                <option value="full">🏷️ Labels: Alles</option>
+              </select>
+
+              <!-- Bewegingsfilter (Rijdend / Stilstaand) -->
+              <select id="motionFilterSelect" class="map-header-dropdown" aria-label="Filter op beweging">
+                <option value="all" selected>⚡ Alle treinen</option>
+                <option value="moving">🚄 Alleen rijdend</option>
+                <option value="standing">🅿️ Alleen stilstaand</option>
+              </select>
+
+              <!-- Snelle Live Railcams Knop op Kaart -->
+              <button id="btnMapRailcamsToggle" class="btn btn-secondary btn-sm" type="button"
+                title="Toon of open live railcams langs het spoor"
+                style="border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">
+                📹 Cams
+              </button>
+            </div>
+
+            <div class="map-search-box">
+              <input type="text" id="trainSearchInput" placeholder="🔍 Trein..." autocomplete="off">
+            </div>
+          </div>
+
+          <!-- Het Leaflet Kaartvenster -->
+          <div id="map"></div>
+
+          <!-- Zwevende Live Volg Status Pill op de satellietkaart -->
+          <div id="liveFollowBadge" class="live-follow-badge" style="display: none;">
+            <span class="live-follow-pulse"></span>
+            <span id="liveFollowText">🛰️ Volgt live: DB Cargo #41738 (92 km/u)</span>
+            <button id="btnStopLiveFollow" class="btn-stop-follow" type="button" title="Stop live volgen">✕
+              Stop</button>
+          </div>
+
+          <!-- LIVE TREIN GPS & SNELHEIDSMETER HUD (Zwevende cockpit op de satellietkaart) -->
+          <div id="liveTrainHUD" class="live-train-hud" style="display: none;" role="region"
+            aria-label="Live Trein Snelheidsmeter">
+            <div class="hud-left">
+              <div class="hud-train-identity">
+                <span id="hudOpBadge" class="op-badge op-ns">[NS]</span>
+                <strong id="hudTrainTitle">Trein #--</strong>
+                <span id="hudLiveDot" class="hud-live-dot">● LIVE GPS</span>
+              </div>
+              <div class="hud-route-text" id="hudNextStationText">Zoeken naar trein...</div>
+            </div>
+
+            <div class="hud-center-speed">
+              <div class="hud-speed-gauge">
+                <span class="hud-speed-val" id="hudSpeedVal">0</span>
+                <span class="hud-speed-unit">km/u</span>
+              </div>
+              <span class="hud-speed-status-badge spd-cruise" id="hudSpeedBadge">⚡ Snelheid</span>
+              <span class="speed-source-line" id="hudSpeedSource">⏳ Wacht op meting</span>
+            </div>
+
+            <div class="hud-right-actions">
+              <button id="btnHudSwitchDir" onclick="window.switchMyTrainDirection()" class="hud-action-btn"
+                type="button" title="Wissel naar tegentrein in de andere richting">
+                🔄 Wissel
+              </button>
+              <button id="btnHudFollowToggle" class="hud-action-btn active" type="button"
+                title="Blijf de trein automatisch volgen op de kaart">
+                <span id="hudFollowIcon">📍</span> Volg
+              </button>
+              <button id="btnHudOpenDetails" class="hud-action-btn" type="button"
+                title="Open uitgebreid treindashboard">
+                📋 Details
+              </button>
+              <button id="btnHudClose" class="hud-action-btn hud-close-btn" type="button" title="Stop live meereizen">
+                ✕
+              </button>
+            </div>
+          </div>
+
+          <!-- Kaartstatus onderaan -->
+          <div class="map-status-footer">
+            <div>
+              <span class="live-dot">●</span>
+              <span id="mapStatusText">ProRail &bull; Treinen v2.6.0 &bull; Echte satellietbeelden</span>
+            </div>
+            <div>
+              <span>Bron: ProRail / NDOV Open Data &bull; GPS Real-time &bull; <strong
+                  id="footerVersionText">v2.6.0</strong></span>
+            </div>
+          </div>
+        </section>
+
       </div>
-
-      <!-- Kaartstatus onderaan -->
-      <div class="map-status-footer">
-        <div>
-          <span class="live-dot">●</span> 
-          <span id="mapStatusText">ProRail &bull; Treinen v2.6.0 &bull; Echte satellietbeelden</span>
-        </div>
-        <div>
-          <span>Bron: ProRail / NDOV Open Data &bull; GPS Real-time &bull; <strong id="footerVersionText">v2.6.0</strong></span>
-        </div>
-      </div>
-    </section>
-
-  </div>
-  </div> <!-- sluit .app-main-viewport -->
+    </div> <!-- sluit .app-main-viewport -->
   </div> <!-- sluit .app-layout-wrapper -->
 
   <!-- UNIVERSEEL HOOFDMENU MODAL (Zijpaneel aan de linkerkant voor alle apparaten) -->
-  <aside id="appNavMenuModal" class="nav-menu-modal" role="dialog" aria-modal="true" aria-labelledby="navMenuTitle" style="display: none;">
+  <aside id="appNavMenuModal" class="nav-menu-modal" role="dialog" aria-modal="true" aria-labelledby="navMenuTitle"
+    style="display: none;">
     <div class="nav-menu-backdrop" id="navMenuBackdrop"></div>
     <div class="nav-menu-dialog">
       <!-- Modal Header bovenaan linkerpaneel -->
@@ -550,7 +610,7 @@
 
       <!-- Modal Body (Scrollable lijst met elk onderdeel compleet zichtbaar) -->
       <div class="nav-menu-body">
-        
+
         <!-- Categorie 1: Weergaves & Schermindeling -->
         <section class="nav-menu-section">
           <div class="nav-section-title">
@@ -565,7 +625,8 @@
                   <span class="menu-item-title">Alleen Satellietkaart</span>
                   <span class="menu-pill-info">60 FPS Volledig</span>
                 </div>
-                <span class="menu-item-desc">Schermvullende satellietbeelden van sporen, wissels en live treinen met vloeiende beweging.</span>
+                <span class="menu-item-desc">Schermvullende satellietbeelden van sporen, wissels en live treinen met
+                  vloeiende beweging.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -577,7 +638,8 @@
                   <span class="menu-item-title">Treinenlijst &amp; Vertrektijden</span>
                   <span class="menu-pill-info">Perrons &amp; Tijden</span>
                 </div>
-                <span class="menu-item-desc">Overzicht van passerende en vertrekkende treinen met perronnummers, vertragingen en materieel.</span>
+                <span class="menu-item-desc">Overzicht van passerende en vertrekkende treinen met perronnummers,
+                  vertragingen en materieel.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -598,7 +660,8 @@
                   <span class="menu-item-title">In de Trein (GPS Cockpit)</span>
                   <span class="menu-pill-pulse">📡 Live GPS</span>
                 </div>
-                <span class="menu-item-desc">Automatische treindetectie, actuele snelheid in km/u (nooit 0 km/u op open spoor), volgend station en richtingwisselaar.</span>
+                <span class="menu-item-desc">Automatische treindetectie, actuele snelheid in km/u (nooit 0 km/u op open
+                  spoor), volgend station en richtingwisselaar.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -610,7 +673,8 @@
                   <span class="menu-item-title">Traject Kiezen (Van ➔ Tot)</span>
                   <span class="menu-pill-info">Van ➔ Tot</span>
                 </div>
-                <span class="menu-item-desc">Selecteer zelf uw begin- en eindstation met automatische geheugenfunctie en snelle wisselknop.</span>
+                <span class="menu-item-desc">Selecteer zelf uw begin- en eindstation met automatische geheugenfunctie en
+                  snelle wisselknop.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -622,7 +686,8 @@
                   <span class="menu-item-title">Live Telemetrie Verversen</span>
                   <span class="menu-pill-info">Real-time</span>
                 </div>
-                <span class="menu-item-desc">Haalt direct de nieuwste GPS-locaties, vertragingen en materieelwijzigingen op uit de databron.</span>
+                <span class="menu-item-desc">Haalt direct de nieuwste GPS-locaties, vertragingen en materieelwijzigingen
+                  op uit de databron.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -644,7 +709,8 @@
                   <span class="menu-item-title">24/7 Live Railcams</span>
                   <span class="menu-pill-red">HD Video</span>
                 </div>
-                <span class="menu-item-desc">Live videobeelden van camera's langs het spoor bij Twello, Helmond, Zandvoort en cabineritten inclusief radar.</span>
+                <span class="menu-item-desc">Live videobeelden van camera's langs het spoor bij Twello, Helmond,
+                  Zandvoort en cabineritten inclusief radar.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -656,7 +722,8 @@
                   <span class="menu-item-title">Heel Nederland (Landelijke Radar)</span>
                   <span class="menu-pill-info">Landelijk</span>
                 </div>
-                <span class="menu-item-desc">Bekijk alle actieve treinen van alle maatschappijen tegelijkertijd in het hele Nederlandse spoorwegnetwerk.</span>
+                <span class="menu-item-desc">Bekijk alle actieve treinen van alle maatschappijen tegelijkertijd in het
+                  hele Nederlandse spoorwegnetwerk.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -668,10 +735,12 @@
                   <span class="menu-item-title">Nachtradar / Donkere Kaart</span>
                   <span class="menu-pill-info">OLED Donker</span>
                 </div>
-                <span class="menu-item-desc">Schakel over naar een rustige, contrastrijke donkere vectorkaart. Prettig 's avonds en energiezuinig.</span>
+                <span class="menu-item-desc">Schakel over naar een rustige, contrastrijke donkere vectorkaart. Prettig
+                  's avonds en energiezuinig.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
-            </button>          </div>
+            </button>
+          </div>
         </section>
 
         <!-- Categorie 4: Ondersteuning & Systeem -->
@@ -688,7 +757,8 @@
                   <span class="menu-item-title">Handleiding &amp; Mogelijkheden</span>
                   <span class="menu-pill-green">Altijd Actueel</span>
                 </div>
-                <span class="menu-item-desc">Bekijk de complete gebruikershandleiding en actuele functies, dynamisch gesynchroniseerd met de applicatie-build.</span>
+                <span class="menu-item-desc">Bekijk de complete gebruikershandleiding en actuele functies, dynamisch
+                  gesynchroniseerd met de applicatie-build.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -700,7 +770,8 @@
                   <span class="menu-item-title">App &amp; Cache Vernieuwen</span>
                   <span class="menu-pill-info">GitHub CI/CD</span>
                 </div>
-                <span class="menu-item-desc">Laad direct de allernieuwste softwareversie online vanaf GitHub en leeg verouderde browserbestanden.</span>
+                <span class="menu-item-desc">Laad direct de allernieuwste softwareversie online vanaf GitHub en leeg
+                  verouderde browserbestanden.</span>
               </div>
               <span class="menu-item-arrow">➔</span>
             </button>
@@ -722,13 +793,14 @@
   </aside>
 
   <!-- MIJN TREIN & LIVE GPS LOCATIE DASHBOARD MODAL -->
-  <aside id="myTrainModal" class="my-train-modal" role="dialog" aria-modal="true" aria-labelledby="myTrainTitle" style="display: none;">
+  <aside id="myTrainModal" class="my-train-modal" role="dialog" aria-modal="true" aria-labelledby="myTrainTitle"
+    style="display: none;">
     <div class="my-train-dialog">
       <div class="my-train-header">
         <div class="my-train-title-group">
           <span id="myTrainOpBadge" class="op-badge op-ns">[GPS]</span>
           <h3 id="myTrainTitle" class="my-train-heading">U zit in Trein #1762</h3>
-          <span id="gpsModalVersion" class="modal-version-tag">GPS v2.9.50</span>
+          <span id="gpsModalVersion" class="modal-version-tag">GPS v2.9.51</span>
         </div>
         <button id="btnCloseMyTrain" class="btn-close-modal" type="button" aria-label="Sluiten">✕</button>
       </div>
@@ -751,7 +823,8 @@
             <div class="hero-segment" id="myTrainSegment">Zoekt dichtstbijzijnde rijdende trein op het spoor...</div>
             <div class="hero-gps-meta" id="myTrainGpsMeta">GPS verbinding wordt tot stand gebracht...</div>
             <div id="myTrainCorridorDirectionBar" class="my-train-dir-bar">
-              <button id="btnSwitchTrainDirection" class="my-train-pill-btn my-train-pill-dir" onclick="window.switchMyTrainDirection()" type="button">
+              <button id="btnSwitchTrainDirection" class="my-train-pill-btn my-train-pill-dir"
+                onclick="window.switchMyTrainDirection()" type="button">
                 🔄 Wissel richting
               </button>
               <button id="btnChooseOtherTrain" class="my-train-pill-btn my-train-pill-other" type="button">
@@ -816,10 +889,14 @@
         <div id="myTrainGpsHelpBox" class="my-train-gps-help-box" style="display: none;">
           <div class="gps-help-title">⚠️ Locatievoorziening in de trein</div>
           <div class="gps-help-content">
-            <p>In een rijdende trein (getint glas en metalen rijtuig) kan satellietontvangst vertraagd zijn of vraagt uw browser om toestemming:</p>
+            <p>In een rijdende trein (getint glas en metalen rijtuig) kan satellietontvangst vertraagd zijn of vraagt uw
+              browser om toestemming:</p>
             <ul class="gps-help-steps">
-              <li><strong>iPhone (Safari):</strong> Tik links van de URL op <code>aA</code> of het schuifjes-icoon ➔ <em>Website-instellingen</em> ➔ <em>Locatie: Sta toe</em> (of via iOS <em>Instellingen ➔ Safari ➔ Locatie</em>).</li>
-              <li><strong>Chrome (Android / Mac):</strong> Tik op het instellingen-icoon links van de adresbalk ➔ <em>Locatie inschakelen</em>.</li>
+              <li><strong>iPhone (Safari):</strong> Tik links van de URL op <code>aA</code> of het schuifjes-icoon ➔
+                <em>Website-instellingen</em> ➔ <em>Locatie: Sta toe</em> (of via iOS <em>Instellingen ➔ Safari ➔
+                  Locatie</em>).</li>
+              <li><strong>Chrome (Android / Mac):</strong> Tik op het instellingen-icoon links van de adresbalk ➔
+                <em>Locatie inschakelen</em>.</li>
             </ul>
           </div>
           <button id="btnGpsHelpPickLine" class="btn gps-help-btn" type="button">
@@ -835,13 +912,19 @@
         </div>
 
         <details class="ns-key-details">
-          <summary class="ns-key-summary">⚙️ Geavanceerd: eigen NS-sleutel <span class="ns-key-opt">(optioneel)</span></summary>
+          <summary class="ns-key-summary">⚙️ Geavanceerd: eigen NS-sleutel <span class="ns-key-opt">(optioneel)</span>
+          </summary>
           <div class="ns-key-row">
-            <div class="ns-key-hint">Geeft de echte bestemming, route en vertraging van elke trein rechtstreeks van NS. Gratis aan te vragen op <strong>apiportal.ns.nl</strong>. Niet nodig voor normaal gebruik; de sleutel blijft alleen op dit apparaat.</div>
+            <div class="ns-key-hint">Geeft de echte bestemming, route en vertraging van elke trein rechtstreeks van NS.
+              Gratis aan te vragen op <strong>apiportal.ns.nl</strong>. Niet nodig voor normaal gebruik; de sleutel
+              blijft alleen op dit apparaat.</div>
             <div class="ns-key-controls">
-              <input id="nsKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Plak hier uw sleutel">
-              <button id="btnNsKeyToggle" type="button" class="ns-key-secondary" style="display: none;">👁️ Toon</button>
-              <button id="btnNsKeyCopy" type="button" class="ns-key-secondary" style="display: none;">📋 Kopieer</button>
+              <input id="nsKeyInput" type="password" inputmode="text" autocomplete="off" autocapitalize="off"
+                spellcheck="false" placeholder="Plak hier uw sleutel">
+              <button id="btnNsKeyToggle" type="button" class="ns-key-secondary" style="display: none;">👁️
+                Toon</button>
+              <button id="btnNsKeyCopy" type="button" class="ns-key-secondary" style="display: none;">📋
+                Kopieer</button>
               <button id="btnNsKeySave" type="button">Opslaan &amp; testen</button>
               <button id="btnNsKeyClear" type="button" class="ns-key-clear">Wis</button>
             </div>
@@ -853,7 +936,8 @@
   </aside>
 
   <!-- STATION VERTREKSTAAT & PERRONBORD MODAL (Aanklikbaar Station met alle treinen) -->
-  <aside id="stationModal" class="station-modal" role="dialog" aria-modal="true" aria-labelledby="stModalTitle" style="display: none;">
+  <aside id="stationModal" class="station-modal" role="dialog" aria-modal="true" aria-labelledby="stModalTitle"
+    style="display: none;">
     <div class="station-dialog">
       <div class="station-modal-header">
         <div class="station-header-left">
@@ -908,13 +992,16 @@
     </div>
   </aside>
   <!-- LIVE RAILCAM & SPOORWEG VIDEO PLAYER MODAL -->
-  <aside id="railcamModal" class="my-train-modal railcam-modal" role="dialog" aria-modal="true" aria-labelledby="railcamModalTitle" style="display: none;">
+  <aside id="railcamModal" class="my-train-modal railcam-modal" role="dialog" aria-modal="true"
+    aria-labelledby="railcamModalTitle" style="display: none;">
     <div class="my-train-dialog railcam-dialog">
       <div class="my-train-header railcam-header">
         <div class="my-train-title-group">
           <span class="live-dot-pulse-red" aria-hidden="true"></span>
           <h3 id="railcamModalTitle" class="my-train-heading">📹 Live Railcam</h3>
-          <span id="railcamBadgeTag" class="modal-version-tag" style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">LIVE 24/7</span>
+          <span id="railcamBadgeTag" class="modal-version-tag"
+            style="background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4);">LIVE
+            24/7</span>
         </div>
         <button id="btnCloseRailcamModal" class="btn-close-modal" type="button" aria-label="Sluiten">✕</button>
       </div>
@@ -927,16 +1014,20 @@
       <div class="railcam-body">
         <!-- 16:9 Video Embed Venster -->
         <div class="railcam-video-frame-container">
-          <iframe id="railcamIframe" class="railcam-iframe" src="" title="Live Spoorweg Webcam" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <iframe id="railcamIframe" class="railcam-iframe" src="" title="Live Spoorweg Webcam"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
           <div id="railcamLoadingPlaceholder" class="railcam-loading-placeholder">
             <span class="pulse-dot-beacon" style="background:#ef4444;"></span>
             <span>Live videobeeld verbinden...</span>
           </div>
         </div>
 
-        <div style="font-size: 0.72rem; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; padding: 2px 4px;">
+        <div
+          style="font-size: 0.72rem; color: #94a3b8; display: flex; align-items: center; justify-content: space-between; padding: 2px 4px;">
           <span>💡 Live 24/7 spoorwegstream</span>
-          <a id="btnRailcamQuickOpen" href="#" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: none; font-weight: 600;">
+          <a id="btnRailcamQuickOpen" href="#" target="_blank" rel="noopener noreferrer"
+            style="color: #38bdf8; text-decoration: none; font-weight: 600;">
             ▶️ Direct openen in YouTube app ➔
           </a>
         </div>
@@ -944,7 +1035,8 @@
         <!-- Camera Info & Live Radar Treinen Nadering -->
         <div class="railcam-meta-box">
           <div class="railcam-desc-line">
-            <strong id="railcamCamName">RailCam Twello</strong> &bull; <span id="railcamCorridorDesc">Spoorlijn Apeldoorn ➔ Deventer</span>
+            <strong id="railcamCamName">RailCam Twello</strong> &bull; <span id="railcamCorridorDesc">Spoorlijn
+              Apeldoorn ➔ Deventer</span>
           </div>
           <div class="railcam-sub-text" id="railcamCamDesc">
             Live beelden van voorbijrijdende treinen langs het spoor.
@@ -964,7 +1056,8 @@
 
         <!-- Actieknoppen onderin -->
         <div class="my-train-actions" style="margin-top: 12px;">
-          <a id="btnRailcamExternal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-follow" style="text-decoration: none; justify-content: center; background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);">
+          <a id="btnRailcamExternal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-follow"
+            style="text-decoration: none; justify-content: center; background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);">
             <span>🌐 Open Live op YouTube (Full HD &amp; Chat)</span>
           </a>
           <button id="btnRailcamCenterMap" class="btn btn-secondary" type="button">
@@ -976,7 +1069,8 @@
   </aside>
 
   <!-- Help & Handleiding Modal (zoals in vroonphoto met dynamische actuele functielijst) -->
-  <aside id="helpModal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" style="display: none;">
+  <aside id="helpModal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle"
+    style="display: none;">
     <div class="help-backdrop"></div>
     <div class="help-dialog">
       <!-- Modal Header -->
@@ -1003,7 +1097,8 @@
             </div>
             <span class="help-status-pill">✓ Altijd Actueel</span>
           </div>
-          <p class="help-section-intro">Deze overzichtslijst wordt bij elke release automatisch gesynchroniseerd met de applicatie-build en toont de live actieve functies:</p>
+          <p class="help-section-intro">Deze overzichtslijst wordt bij elke release automatisch gesynchroniseerd met de
+            applicatie-build en toont de live actieve functies:</p>
           <div id="helpFeaturesDynamicList" class="help-dynamic-grid">
             <!-- Wordt dynamisch gevuld vanuit version.json via app.js -->
           </div>
@@ -1024,9 +1119,12 @@
               <div class="help-card-icon-badge">🎯</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">1. Traject Kiezen &amp; Automatisch Onthouden (Van ➔ Tot)</h4>
-                <p>U kunt snel een traject kiezen via het dropdown-menu in de hoofdbalk of door op <strong>Van / Tot</strong> te klikken. De app onthoudt standaard uw laatst gekozen bestemming in het geheugen, zodat u bij een volgend bezoek direct uw vertrouwde traject ziet.</p>
+                <p>U kunt snel een traject kiezen via het dropdown-menu in de hoofdbalk of door op <strong>Van /
+                    Tot</strong> te klikken. De app onthoudt standaard uw laatst gekozen bestemming in het geheugen,
+                  zodat u bij een volgend bezoek direct uw vertrouwde traject ziet.</p>
                 <div class="help-card-tip">
-                  <span class="tip-label">TIP</span> Met de wisselknop (<code>⇄</code>) keert u direct vertrek en aankomst om voor de terugreis.
+                  <span class="tip-label">TIP</span> Met de wisselknop (<code>⇄</code>) keert u direct vertrek en
+                  aankomst om voor de terugreis.
                 </div>
               </div>
             </article>
@@ -1036,7 +1134,9 @@
               <div class="help-card-icon-badge">⚡</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">2. Vloeiend Rijden &amp; Exacte Telemetrie (60 FPS)</h4>
-                <p>Treinen bewegen continu en schokvrij met 60 beelden per seconde over het spoor via geavanceerde dead-reckoning interpolatie. De snelheid wordt berekend op basis van actuele GPS-telemetrie (km/u). Door ruime bochtentolerantie blijven treinen ook in krappe spoorbogen perfect zichtbaar.</p>
+                <p>Treinen bewegen continu en schokvrij met 60 beelden per seconde over het spoor via geavanceerde
+                  dead-reckoning interpolatie. De snelheid wordt berekend op basis van actuele GPS-telemetrie (km/u).
+                  Door ruime bochtentolerantie blijven treinen ook in krappe spoorbogen perfect zichtbaar.</p>
               </div>
             </article>
 
@@ -1045,7 +1145,9 @@
               <div class="help-card-icon-badge">🔄</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">3. Tegentreinen &amp; Rijrichtingdetectie</h4>
-                <p>De radar detecteert automatisch of een trein meereist in de gekozen richting (<code>➔</code> gouden gloed) of een tegemoetkomende tegentrein betreft (<code>⬅</code> cyaanblauwe gloed). Voortgangsbalken en richtingbadges geven direct inzicht in naderend treinverkeer uit beide richtingen.</p>
+                <p>De radar detecteert automatisch of een trein meereist in de gekozen richting (<code>➔</code> gouden
+                  gloed) of een tegemoetkomende tegentrein betreft (<code>⬅</code> cyaanblauwe gloed). Voortgangsbalken
+                  en richtingbadges geven direct inzicht in naderend treinverkeer uit beide richtingen.</p>
               </div>
             </article>
 
@@ -1054,9 +1156,13 @@
               <div class="help-card-icon-badge">📱</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">4. Zit u in de Trein? (Live GPS Cockpit)</h4>
-                <p>Eén klik op de knop <strong>🚆 In Trein</strong> (of inschakeling van de optie "Automatisch detecteren bij openen") koppelt uw mobiele telefoon aan de rijdende trein waarin u zit. De Live Cockpit HUD toont uw actuele GPS-snelheid, het eerstvolgende station, de resterende afstand en de geschatte aankomsttijd (ETA).</p>
+                <p>Eén klik op de knop <strong>🚆 In Trein</strong> (of inschakeling van de optie "Automatisch
+                  detecteren bij openen") koppelt uw mobiele telefoon aan de rijdende trein waarin u zit. De Live
+                  Cockpit HUD toont uw actuele GPS-snelheid, het eerstvolgende station, de resterende afstand en de
+                  geschatte aankomsttijd (ETA).</p>
                 <div class="help-card-tip">
-                  <span class="tip-label">MOBIELE WEERGAVE</span> De Live Cockpit sluit op smartphones en laptops strak aan onderaan het scherm zonder knoppen of sporen te blokkeren.
+                  <span class="tip-label">MOBIELE WEERGAVE</span> De Live Cockpit sluit op smartphones en laptops strak
+                  aan onderaan het scherm zonder knoppen of sporen te blokkeren.
                 </div>
               </div>
             </article>
@@ -1066,7 +1172,10 @@
               <div class="help-card-icon-badge">🟢</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">5. 1 Overzicht van Alle Maatschappijen</h4>
-                <p>Alle personenvervoerders uit het live feed worden ondersteund: NS, Arriva, Blauwnet/Keolis, Qbuzz, Eurostar en ICE. Via de landelijke statusbalk filtert u in één tik op stipte ritten (<code>🟢 Op tijd</code>), vertraagde treinen (<code>🟡 Vertraagd</code>) of defect materieel (<code>🔴 Pech</code>).</p>
+                <p>Alle personenvervoerders uit het live feed worden ondersteund: NS, Arriva, Blauwnet/Keolis, Qbuzz,
+                  Eurostar en ICE. Via de landelijke statusbalk filtert u in één tik op stipte ritten
+                  (<code>🟢 Op tijd</code>), vertraagde treinen (<code>🟡 Vertraagd</code>) of defect materieel
+                  (<code>🔴 Pech</code>).</p>
               </div>
             </article>
 
@@ -1075,7 +1184,10 @@
               <div class="help-card-icon-badge">🛰️</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">6. Satellietradar &amp; Rustige Donkere Badges</h4>
-                <p>Schakel via de knop <strong>🛰️ Kaart</strong> direct naar haarscherpe luchtfoto's met weergave van alle wissels, perrons en rangeerterreinen. Stationslabels zijn uitgevoerd als subtiele donkere, afgeronde pill-badges in plaats van lompe witte vierkanten, zodat satellietbeelden optimaal zichtbaar blijven.</p>
+                <p>Schakel via de knop <strong>🛰️ Kaart</strong> direct naar haarscherpe luchtfoto's met weergave van
+                  alle wissels, perrons en rangeerterreinen. Stationslabels zijn uitgevoerd als subtiele donkere,
+                  afgeronde pill-badges in plaats van lompe witte vierkanten, zodat satellietbeelden optimaal zichtbaar
+                  blijven.</p>
               </div>
             </article>
             <!-- Kaart 8: Authentieke Gong & Geluid -->
@@ -1083,7 +1195,9 @@
               <div class="help-card-icon-badge">🔔</div>
               <div class="help-card-content">
                 <h4 class="help-card-title">8. Authentieke NS Stationsgong &amp; Geluid</h4>
-                <p>Met de knop <strong>🔔</strong> speelt u de akoestisch gesynthetiseerde drietonige NS stationsgong af. Geluidssignalen kunt u op elk gewenst moment in- of uitschakelen via de luidsprekerknop (<code>🔊</code>).</p>
+                <p>Met de knop <strong>🔔</strong> speelt u de akoestisch gesynthetiseerde drietonige NS stationsgong
+                  af. Geluidssignalen kunt u op elk gewenst moment in- of uitschakelen via de luidsprekerknop
+                  (<code>🔊</code>).</p>
               </div>
             </article>
           </div>
@@ -1095,7 +1209,8 @@
             <div class="help-info-icon">✨</div>
             <div class="help-info-text">
               <strong>Ontwerpstandaard: "Smooth, Donker &amp; Nooit Lomp of Wit Vierkant"</strong>
-              <p>Deze applicatie is gebouwd volgens moderne donkere glassmorphism-standaarden met afgeronde badges en 60 FPS WebAssembly prestaties voor vloeiende ervaringen op zowel desktop als smartphone.</p>
+              <p>Deze applicatie is gebouwd volgens moderne donkere glassmorphism-standaarden met afgeronde badges en 60
+                FPS WebAssembly prestaties voor vloeiende ervaringen op zowel desktop als smartphone.</p>
             </div>
           </div>
         </section>
@@ -1137,7 +1252,8 @@
     </button>
   </nav>
 
-  <script src="./stations.js?v=2.9.50_8fe89d6"></script>
-  <script type="module" src="./app.js?v=2.9.50_8fe89d6"></script>
+  <script src="./stations.js?v=2.9.51_3ac4176"></script>
+  <script type="module" src="./app.js?v=2.9.51_3ac4176"></script>
 </body>
+
 </html>

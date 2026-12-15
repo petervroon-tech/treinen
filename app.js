@@ -6500,28 +6500,43 @@ function onLiveLocationFix(pos) {
       if (stObj && !nsStations.some(x => x.code === stObj.code)) nsStations.push(stObj);
     });
 
-    const nsNextObj = svc.nextStop ? findStationByCode(normSt(svc.nextStop)) : null;
-    if (nsNextObj) {
-      nextStation = nsNextObj;
-      const nIdx = nsStations.findIndex(s => s.code === nsNextObj.code);
-      if (nIdx > 0) prevStation = nsStations[nIdx - 1];
-      distToNextKm = distanceKm(bestTrain.lat, bestTrain.lon, nextStation.lat, nextStation.lon);
-      distFromPrevKm = prevStation ? distanceKm(bestTrain.lat, bestTrain.lon, prevStation.lat, prevStation.lon) : 0;
-      isHalting = (distToNextKm <= 0.40 || distFromPrevKm <= 0.45) && (userSpeedKmh === null || userSpeedKmh <= 15);
-    } else if (nsStations.length >= 2 && nextStation && !nsStations.some(s => s.code === nextStation.code)) {
-      // Het gekozen corridorstation ligt niet op de echte route van deze trein: bepaal prev/next langs nsStations
+    // Bepaal eerst het fysiek dichtstbijzijnde segment langs de echte NS-haltelijst
+    let physPrev = null;
+    let physNext = null;
+    if (nsStations.length >= 2) {
       let bestSeg = 0;
-      let bestSegDist = Infinity;
+      let bestScore = Infinity;
       for (let i = 0; i < nsStations.length - 1; i++) {
-        const dMid = distanceKm(bestTrain.lat, bestTrain.lon, nsStations[i].lat, nsStations[i].lon)
-                   + distanceKm(bestTrain.lat, bestTrain.lon, nsStations[i + 1].lat, nsStations[i + 1].lon);
-        if (dMid < bestSegDist) {
-          bestSegDist = dMid;
+        const sA = nsStations[i];
+        const sB = nsStations[i + 1];
+        const segLen = Math.max(0.1, distanceKm(sA.lat, sA.lon, sB.lat, sB.lon));
+        const dA = distanceKm(bestTrain.lat, bestTrain.lon, sA.lat, sA.lon);
+        const dB = distanceKm(bestTrain.lat, bestTrain.lon, sB.lat, sB.lon);
+        const detour = (dA + dB) - segLen; // ~0 als trein precies tussen sA en sB ligt
+        if (detour < bestScore) {
+          bestScore = detour;
           bestSeg = i;
         }
       }
-      prevStation = nsStations[bestSeg];
-      nextStation = nsStations[bestSeg + 1];
+      physPrev = nsStations[bestSeg];
+      physNext = nsStations[bestSeg + 1];
+    }
+
+    const nsNextObj = svc.nextStop ? findStationByCode(normSt(svc.nextStop)) : null;
+    const nsNextDist = nsNextObj ? distanceKm(bestTrain.lat, bestTrain.lon, nsNextObj.lat, nsNextObj.lon) : Infinity;
+    const physNextDist = physNext ? distanceKm(bestTrain.lat, bestTrain.lon, physNext.lat, physNext.lon) : Infinity;
+    const nsNextIsPlausible = Boolean(nsNextObj && (!physNext || nsNextDist <= physNextDist + 15.0));
+
+    if (nsNextIsPlausible) {
+      nextStation = nsNextObj;
+      const nIdx = nsStations.findIndex(s => s.code === nsNextObj.code);
+      if (nIdx > 0) prevStation = nsStations[nIdx - 1];
+      distToNextKm = nsNextDist;
+      distFromPrevKm = prevStation ? distanceKm(bestTrain.lat, bestTrain.lon, prevStation.lat, prevStation.lon) : 0;
+      isHalting = (distToNextKm <= 0.40 || distFromPrevKm <= 0.45) && (userSpeedKmh === null || userSpeedKmh <= 15);
+    } else if (physPrev && physNext) {
+      prevStation = physPrev;
+      nextStation = physNext;
       distToNextKm = distanceKm(bestTrain.lat, bestTrain.lon, nextStation.lat, nextStation.lon);
       distFromPrevKm = distanceKm(bestTrain.lat, bestTrain.lon, prevStation.lat, prevStation.lon);
       isHalting = distFromPrevKm <= 0.45 && (userSpeedKmh === null || userSpeedKmh <= 15);
@@ -6848,7 +6863,22 @@ function onLiveLocationFix(pos) {
   // Toon optionele knop om het traject van deze trein op de kaart te openen
   const btnCorridor = document.getElementById('btnViewCorridorOnMap');
   if (btnCorridor) {
-    if (matchedCorridor) {
+    const svcOrigin = bestTrain.service && bestTrain.service.origin && bestTrain.service.origin !== 'Vertrekstation' ? bestTrain.service.origin : '';
+    const svcDest = myExactDest || (bestTrain.service && bestTrain.service.destination && bestTrain.service.destination !== 'Eindbestemming' ? bestTrain.service.destination : '');
+    const normNm = (s) => String(s || '').trim().replace(/\s+C\.?$/i, ' Centraal');
+    const svcOriginSt = svcOrigin ? findStationByCode(normNm(svcOrigin)) : null;
+    const svcDestSt = svcDest ? findStationByCode(normNm(svcDest)) : null;
+
+    if (svcOriginSt && svcDestSt && svcOriginSt.code !== svcDestSt.code) {
+      btnCorridor.style.display = 'inline-flex';
+      btnCorridor.textContent = `🛤️ Toon Traject (${svcOriginSt.name} ➔ ${svcDestSt.name})`;
+      btnCorridor.onclick = () => {
+        applyCustomRoute(svcOriginSt.code, svcDestSt.code, { autoFromMyTrain: true });
+        const modal = document.getElementById('myTrainModal');
+        if (modal) modal.style.display = 'none';
+        if (window.setAppViewMode) window.setAppViewMode('map');
+      };
+    } else if (matchedCorridor) {
       btnCorridor.style.display = 'inline-flex';
       btnCorridor.textContent = `🛤️ Toon Traject (${matchedCorridor.shortName || matchedCorridor.name})`;
       btnCorridor.onclick = () => {
@@ -8148,8 +8178,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.50';
-const APP_BUILD_COMMIT = '8fe89d6';
+const APP_VERSION = '2.9.51';
+const APP_BUILD_COMMIT = '3ac4176';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
