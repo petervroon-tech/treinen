@@ -77,6 +77,13 @@ Deze richtlijnen gelden voor alle huidige en toekomstige aanpassingen en applica
   - Treinposities, eerstvolgend/vorig station en trajectnamen moeten altijd fysiek kloppen met de actuele GPS-positie van de trein (nooit blind een verouderd tussenstation tonen dat tientallen kilometers verderop ligt).
   - Telefoon-GPS snelheden mogen nooit kunstmatig worden afgekapt onder de echte baansnelheid (ook niet op HSL/ICNG boven 160 km/u).
 
+## 9. Alleen Harde Feiten — Nooit Gokken
+- **Geen aannames of gokwerk in data en UI:**
+  - Toon uitsluitend gegevens die gebaseerd zijn op **harde, geverifieerde feiten** (echte GPS-metingen, officiële NS-API / NDOV-telemetrie of een expliciete keuze van de gebruiker).
+  - Als een apparaat geen betrouwbare GPS heeft (zoals een laptop op Wi-Fi/IP), gok dan **nooit** automatisch een trein, bestemming, richting of traject — vraag of laat de gebruiker zelf kiezen.
+  - Verzin nooit nepdata, geschatte tussenstations of aannames bij ontbrekende velden: als iets niet met zekerheid bekend is, toon het niet of meld eerlijk dat het onbekend is.
+
+
 
 
 
