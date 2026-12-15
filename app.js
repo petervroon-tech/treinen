@@ -8186,8 +8186,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.54';
-const APP_BUILD_COMMIT = '52604b1';
+const APP_VERSION = '2.9.55';
+const APP_BUILD_COMMIT = '346fb94';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
@@ -8703,8 +8703,9 @@ async function init() {
     });
   }
 
-  // Bij openen alleen op de achtergrond trein + Van/Tot herkennen (modal pas openen na klik op Alle Gegevens)
-  if (autoDetect) {
+  // Op mobiel (met echte GPS) bij openen automatisch trein + Van/Tot herkennen;
+  // op een laptop (>= 1024px) nooit blind gokken via grove Wi-Fi/IP-locatie
+  if (autoDetect && window.innerWidth < 1024) {
     setTimeout(() => {
       detectAndShowMyTrain(false);
     }, 1000);
