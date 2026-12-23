@@ -2012,13 +2012,16 @@ function resolveTrainSpeed(trainId, lat, lon, matnrString, props, color, delayMi
       hasMoved = true;
       const rawCalc = Math.round((distMeters / dtSeconds) * 3.6);
 
-      // Bepaal maximaal toegestane snelheid op basis van materieeltype
-      let maxSpeed = 140;
-      const colLow = (color || '').toLowerCase();
-      if (colLow.includes('icng') || colLow.includes('eurostar') || colLow.includes('thalys') || colLow.includes('ice')) {
+      // Bepaal maximaal toegestane snelheid op basis van materieeltype & treinnummer
+      let maxSpeed = 160;
+      const colLow = ((color || '') + ' ' + (matnrString || '')).toLowerCase();
+      const tIdNum = parseInt(String(trainId || '').replace(/\D/g, ''), 10) || 0;
+      if (colLow.includes('eurostar') || colLow.includes('thalys') || colLow.includes('ice') || /ns_40\d\d|ns_43\d\d|40\d\d|43\d\d/i.test(colLow) || (tIdNum >= 9100 && tIdNum <= 9399)) {
+        maxSpeed = 300;
+      } else if (colLow.includes('icng') || /ns_31\d\d|ns_32\d\d|ns_33\d\d/i.test(colLow) || (tIdNum >= 1100 && tIdNum <= 1199) || (tIdNum >= 1800 && tIdNum <= 1899) || (tIdNum >= 2400 && tIdNum <= 2499) || (tIdNum >= 9500 && tIdNum <= 9699)) {
         maxSpeed = 200;
-      } else if (colLow.includes('virm') || colLow.includes('icm') || colLow.includes('icr') || colLow.includes('traxx')) {
-        maxSpeed = 160;
+      } else if (colLow.includes('arriva') || colLow.includes('blauwnet') || colLow.includes('qbuzz') || colLow.includes('keolis')) {
+        maxSpeed = 140;
       }
 
       if (rawCalc >= 5 && rawCalc <= maxSpeed) {
@@ -5866,7 +5869,9 @@ function onLiveLocationFix(pos) {
   }
 
   if (!pos.isTrainTelemetryFallback) {
-    if (!appState.lastMovedGpsFix || appState.lastMovedGpsFix.lat !== userLat || appState.lastMovedGpsFix.lon !== userLon) {
+    const movedChanged = !appState.lastMovedGpsFix || appState.lastMovedGpsFix.lat !== userLat || appState.lastMovedGpsFix.lon !== userLon;
+    const movedElapsed = appState.lastMovedGpsFix ? (now - appState.lastMovedGpsFix.time) : 9999;
+    if (movedChanged && movedElapsed >= 1500) {
       appState.lastMovedGpsFix = { lat: userLat, lon: userLon, time: now };
     }
     appState.lastGpsFix = {
@@ -6558,16 +6563,17 @@ function onLiveLocationFix(pos) {
   const opCode = (bestTrain && bestTrain.operator && bestTrain.operator.code) ? bestTrain.operator.code.toLowerCase() : '';
   const tNumInt = parseInt(bestTrain && bestTrain.trainNum, 10) || 0;
   const matStr = String((bestTrain && (bestTrain.matnummer || bestTrain.matnrString)) || '');
-  const isHslTrain = opCode.includes('ice') || opCode.includes('eurostar') ||
+  const isSchipholRotterdamHsl = (prevStation && nextStation && ((prevStation.code === 'SHL' && nextStation.code === 'RTD') || (prevStation.code === 'RTD' && nextStation.code === 'SHL')));
+  const isHslTrain = isSchipholRotterdamHsl || opCode.includes('ice') || opCode.includes('eurostar') ||
     (bestTrain && bestTrain.operator && (bestTrain.operator.category === 'hsl' || bestTrain.operator.category === 'international')) ||
     (matchedCorridor && matchedCorridor.id && (matchedCorridor.id.includes('breda') || matchedCorridor.id.includes('hsl'))) ||
-    /NS_31\d\d|NS_32\d\d|NS_186/i.test(matStr) ||
+    /NS_31\d\d|NS_32\d\d|NS_33\d\d|NS_186|icng|eurostar|thalys|ice/i.test(matStr) ||
     (tNumInt >= 1100 && tNumInt <= 1199) || (tNumInt >= 1800 && tNumInt <= 1899) ||
-    (tNumInt >= 9200 && tNumInt <= 9399);
+    (tNumInt >= 2400 && tNumInt <= 2499) || (tNumInt >= 9100 && tNumInt <= 9699);
   if (opCode.includes('arriva') || opCode.includes('blauwnet') || opCode.includes('qbuzz') || opCode.includes('keolis')) {
     maxPermissibleSpeed = 140; // Regionale lijnen
   } else if (isHslTrain) {
-    maxPermissibleSpeed = 250; // HSL-Zuid (ICNG / Intercity Direct tot 200 km/u) & ICE / Eurostar (tot 250-300 km/u)
+    maxPermissibleSpeed = 300; // HSL-Zuid (ICNG tot 200 km/u, Eurostar / ICE tot 300 km/u)
   }
 
   let effectiveSpeed = 0;
@@ -8190,8 +8196,8 @@ function setupNavigation() {
 // =============================================================
 // 12. Versiebeheer & Automatische Live Updates
 // =============================================================
-const APP_VERSION = '2.9.56';
-const APP_BUILD_COMMIT = '1832ca3';
+const APP_VERSION = '2.9.57';
+const APP_BUILD_COMMIT = '0057697';
 let appBuildMeta = { version: APP_VERSION, commit: APP_BUILD_COMMIT, buildTime: '' };
 
 async function initVersionManagement() {
